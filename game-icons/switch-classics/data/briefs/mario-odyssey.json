@@ -1,0 +1,11 @@
+{
+  "component": "Super Mario Odyssey",
+  "responsibility": "用带双眼的红色帽子轮廓代表超级马里奥：奥德赛。",
+  "semantics": ["圆顶帽子", "双眼", "宽帽檐"],
+  "glyphs": ["一个圆润的半圆帽冠。", "帽冠下方一条向前伸出的宽帽檐。", "帽冠正面两只竖向椭圆眼睛。", "帽檐下缘一条短弧线。"],
+  "secondary": "帽冠侧面一条短缝合线。",
+  "must_preserve": ["没有字母 M", "双眼位于帽冠正面", "帽檐横向伸出"],
+  "forbidden": ["完整人物", "游戏封面", "字母 M", "文字商标", "胡子"],
+  "accent": "很浅的砖红色",
+  "label": "MARIO ODYSSEY"
+}

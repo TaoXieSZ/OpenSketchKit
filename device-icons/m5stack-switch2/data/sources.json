@@ -1,0 +1,19 @@
+{
+  "scope": "12 representative M5Stack controllers and complete devices, plus Nintendo Switch 2; expansion modules and accessories are excluded.",
+  "styleReference": "skills/handdraw-tech-icons/assets/style-reference.png",
+  "products": {
+    "core-basic": "https://docs.m5stack.com/en/core/Basic",
+    "core2": "https://docs.m5stack.com/en/core/Core2",
+    "cores3": "https://docs.m5stack.com/en/core/CoreS3",
+    "coreink": "https://docs.m5stack.com/en/core/CoreInk",
+    "paper": "https://docs.m5stack.com/en/core/M5Paper",
+    "stickc-plus2": "https://shop.m5stack.com/products/m5stickc-plus2-with-watch-accessories",
+    "atom-matrix": "https://github.com/m5stack/m5-docs/blob/master/docs/en/core/atom_matrix.md",
+    "atoms3": "https://docs.m5stack.com/en/core/AtomS3",
+    "stamps3": "https://docs.m5stack.com/en/core/StampS3",
+    "dial": "https://docs.m5stack.com/en/core/M5Dial",
+    "cardputer": "https://docs.m5stack.com/en/core/Cardputer",
+    "tab5": "https://docs.m5stack.com/en/core/Tab5",
+    "switch2": "https://www.nintendo.com/us/gaming-systems/switch-2/features/"
+  }
+}

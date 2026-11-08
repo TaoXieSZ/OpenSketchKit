@@ -1,0 +1,19 @@
+{
+  "scope": "12 representative classic Nintendo Switch games plus Fire Emblem: Fortune's Weave for Switch 2, rendered as simple symbolic pencil icons rather than box-art copies.",
+  "styleReference": "skills/handdraw-tech-icons/assets/style-reference.png",
+  "games": {
+    "fire-emblem-three-houses": "https://www.nintendo.com/us/store/products/fire-emblem-three-houses-switch/",
+    "fire-emblem-fortunes-weave": "https://www.nintendo.com/us/store/products/fire-emblem-fortunes-weave-switch-2/",
+    "zelda-botw": "https://www.nintendo.com/us/store/products/the-legend-of-zelda-breath-of-the-wild-switch/",
+    "zelda-totk": "https://www.nintendo.com/us/store/products/the-legend-of-zelda-tears-of-the-kingdom-switch/",
+    "mario-odyssey": "https://www.nintendo.com/us/store/products/super-mario-odyssey-switch/",
+    "mario-kart-8": "https://www.nintendo.com/us/store/products/mario-kart-8-deluxe-switch/",
+    "smash-ultimate": "https://www.nintendo.com/us/store/products/super-smash-bros-ultimate-switch/",
+    "animal-crossing": "https://www.nintendo.com/us/store/products/animal-crossing-new-horizons-switch/",
+    "pokemon-sword-shield": "https://www.nintendo.com/us/store/products/pokemon-sword-switch/",
+    "splatoon3": "https://www.nintendo.com/us/store/products/splatoon-3-switch/",
+    "xenoblade3": "https://www.nintendo.com/us/store/products/xenoblade-chronicles-3-switch/",
+    "metroid-dread": "https://www.nintendo.com/us/store/products/metroid-dread-switch/",
+    "kirby-forgotten-land": "https://www.nintendo.com/us/store/products/kirby-and-the-forgotten-land-switch/"
+  }
+}

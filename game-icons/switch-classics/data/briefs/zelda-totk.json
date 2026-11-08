@@ -1,0 +1,11 @@
+{
+  "component": "The Legend of Zelda: Tears of the Kingdom",
+  "responsibility": "用悬浮岛和古代环形纹记代表塞尔达传说：王国之泪。",
+  "semantics": ["悬浮岛", "古代纹记", "坠落碎石"],
+  "glyphs": ["一个椭圆岛面和不规则向下的岩层锥体。", "岛面中央一个简化的双圈螺旋纹记。", "岛体下方两块错开的小浮石。", "岛面上一株三片叶子的小苗。"],
+  "secondary": "岛体侧面两条短岩层线。",
+  "must_preserve": ["岛面宽而底部收窄", "岛与碎石之间有明显空隙", "螺旋位于岛面中央"],
+  "forbidden": ["游戏封面", "人物", "大师剑", "文字", "完整地图"],
+  "accent": "很浅的青绿色",
+  "label": "ZELDA TOTK"
+}

@@ -21,6 +21,24 @@ CVM、CLB、DNS、COS 四个小样采用已确认的铅笔画风：正方形边�
 
 下方全量图库仍是早期版本，尚未套用这套新画风。
 
+## 设备图标 · M5Stack + Switch 2
+
+12 款 M5Stack 主控/整机与 Nintendo Switch 2，共 13 枚原生可编辑图标，沿用方形边框、彩色铅笔排线、白色主体与黑色复描。
+
+![M5Stack 与 Switch 2 手绘图标](./device-icons/m5stack-switch2/assets/icon-sheet.png)
+
+- **[下载 13 款可编辑素材库](./device-icons/m5stack-switch2/output/m5stack-switch2.excalidrawlib)**
+- [使用说明与验证记录](./device-icons/m5stack-switch2/README.md) · [可编辑总览画布](./device-icons/m5stack-switch2/output/icon-sheet.excalidraw) · [单个图标下载页](./device-icons/m5stack-switch2/output/index.html)
+
+## 游戏图标 · NS / Switch 2
+
+火焰纹章：风花雪月、火焰之纹章：万缕千丝、塞尔达、马里奥、动森、宝可梦、斯普拉遁等 13 款 NS / Switch 2 游戏，以简化象征物而非封面缩略图绘制，保留不同倾角与原生可编辑线条。
+
+![NS / Switch 2 游戏手绘图标](./game-icons/switch-classics/assets/icon-sheet.png)
+
+- **[下载 13 款游戏素材库](./game-icons/switch-classics/output/switch-classics.excalidrawlib)**
+- [使用说明与验证记录](./game-icons/switch-classics/README.md) · [可编辑总览画布](./game-icons/switch-classics/output/icon-sheet.excalidraw) · [单个图标下载页](./game-icons/switch-classics/output/index.html)
+
 ## 腾讯云 · 455 款
 
 根据官方资源包绘制，覆盖 896 个中英文源文件；包含蓝色、黑白两套，共 910 个素材项，按 13 类整理。

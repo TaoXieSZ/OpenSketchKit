@@ -1,0 +1,11 @@
+{
+  "component": "Animal Crossing: New Horizons",
+  "responsibility": "用带缺口和叶脉的圆润叶子代表集合啦动物森友会。",
+  "semantics": ["圆润叶片", "叶脉", "短叶柄"],
+  "glyphs": ["一片向左下倾斜的饱满叶子，顶部右侧带小缺口。", "一条主叶脉从叶柄通向叶尖。", "左右各两条短侧叶脉。", "底部一个弯曲短叶柄。"],
+  "secondary": "无",
+  "must_preserve": ["叶片轮廓饱满而非锯齿", "缺口靠近顶部右侧", "叶柄清晰可见"],
+  "forbidden": ["动物角色", "房屋", "游戏封面", "文字商标", "完整岛屿"],
+  "accent": "很浅的嫩绿色",
+  "label": "ANIMAL CROSSING"
+}

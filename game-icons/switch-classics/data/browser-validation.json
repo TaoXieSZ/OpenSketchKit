@@ -1,0 +1,9 @@
+{
+  "editor": "https://excalidraw.com",
+  "method": "localStorage scene load following the repository validation convention",
+  "expectedElements": 2398,
+  "restoredElements": 2398,
+  "nativeSelection": true,
+  "libraryPickerImport": false,
+  "screenshot": "assets/native-sheet.png"
+}
