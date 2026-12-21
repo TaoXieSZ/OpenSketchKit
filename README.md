@@ -21,6 +21,12 @@ CVM、CLB、DNS、COS 四个小样采用已确认的铅笔画风：正方形边�
 
 下方全量图库仍是早期版本，尚未套用这套新画风。
 
+## 腾讯云铅笔图标 V2
+
+20 枚原生可编辑图标，按计算、网络、存储与数据库、消息与监控、权限与安全分组。V2 单独导入，不替换上面的四款 V1。
+
+- [下载 V2 素材库](./tencent-cloud/pencil-icons-v2/Tencent-Cloud-Pencil-V2.excalidrawlib) · [预览与使用说明](./tencent-cloud/pencil-icons-v2/README.md) · [交接文档](./tencent-cloud/pencil-icons-v2/HANDOFF.md)
+
 ## 设备图标 · M5Stack + Switch 2
 
 12 款 M5Stack 主控/整机与 Nintendo Switch 2，共 13 枚原生可编辑图标，沿用方形边框、彩色铅笔排线、白色主体与黑色复描。
