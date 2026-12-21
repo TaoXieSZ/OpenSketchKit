@@ -81,7 +81,7 @@
 - [使用的官方 SVG 资源包](https://dscache.tencent-cloud.cn/upload/uploader/tencent_cloud_product_icons_svg-cabb63b49a754a7417b973bec8724623f0414854.zip)
 - [Excalidraw 社区图库：风格参考](https://libraries.excalidraw.com/)
 
-腾讯云名称与原始产品标志权利归相应权利人。本目录是非官方手绘改编，不将品牌素材重新声明为 MIT 等开源授权。资源仓库：[TaoXieSZ/excalidraw-assets](https://github.com/TaoXieSZ/excalidraw-assets)。
+腾讯云名称与原始产品标志权利归相应权利人。本目录是非官方手绘改编，不将品牌素材重新声明为 MIT 等开源授权。资源仓库：[TaoXieSZ/OpenSketchKit](https://github.com/TaoXieSZ/OpenSketchKit)。
 
 ## 手绘风格调整
 

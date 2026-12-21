@@ -1,4 +1,4 @@
-# Excalidraw Assets
+# OpenSketchKit
 
 可拆组、改色的 Excalidraw 手绘素材库。
 
