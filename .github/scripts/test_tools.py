@@ -11,6 +11,8 @@ ASSEMBLE = ROOT / "scripts" / "assemble_site.py"
 sys.path.insert(0, str(ROOT / "scripts"))
 import assemble_site
 import verify_catalog
+sys.path.insert(0, str(ROOT / ".github" / "scripts"))
+import verify_repo
 
 
 def write_fake_site(site_dir):
@@ -133,6 +135,62 @@ class CatalogPurityTest(unittest.TestCase):
             (cat / "link.svg").symlink_to(Path(tmp).parent / "x.svg")
             with self.assertRaises(AssertionError):
                 verify_catalog.check_catalog_tree_purity(cat)
+
+
+class ZipPrivacyGuardTest(unittest.TestCase):
+    def make_zip(self, path, entries):
+        import zipfile
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+            for name, data in entries:
+                z.writestr(name, data)
+
+    def test_clean_nested_zip_passes(self):
+        import io
+        import zipfile
+        with tempfile.TemporaryDirectory() as tmp:
+            inner_buf = io.BytesIO()
+            with zipfile.ZipFile(inner_buf, "w") as iz:
+                iz.writestr("hello.txt", b"public open source text")
+            p = Path(tmp) / "clean.zip"
+            self.make_zip(p, [("icons/a.svg", b"<svg/>"), ("nested/inner.zip", inner_buf.getvalue())])
+            verify_repo.scan_zip_file(p)
+
+    def test_private_member_paths_and_hosts_in_zip_and_nested_zip_fail(self):
+        import io
+        import zipfile
+        marker = verify_repo.INTERNAL_HOST_MARKERS[0]
+        cases = [
+            [("infra-icons/private-note.txt", b"secret")],
+            [(".omr/milestones.md", b"private")],
+            [("docs/notes.txt", b"link " + marker + b" here")],
+            [("../escape.txt", b"traversal")],
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            for i, entries in enumerate(cases):
+                p = Path(tmp) / f"bad-{i}.zip"
+                self.make_zip(p, entries)
+                with self.assertRaises(AssertionError, msg=str(entries)):
+                    verify_repo.scan_zip_file(p)
+
+            inner_buf = io.BytesIO()
+            with zipfile.ZipFile(inner_buf, "w") as iz:
+                iz.writestr("nested-secret.txt", b"contains " + marker)
+            p_nested = Path(tmp) / "bad-nested.zip"
+            self.make_zip(p_nested, [("bundle.zip", inner_buf.getvalue())])
+            with self.assertRaises(AssertionError):
+                verify_repo.scan_zip_file(p_nested)
+
+    def test_zip_budget_limit_rejects_oversized_uncompressed_content(self):
+        budget = verify_repo.default_zip_budget()
+        budget["max_bytes"] = 16
+        with tempfile.TemporaryDirectory() as tmp:
+            import zipfile
+            p = Path(tmp) / "big.zip"
+            with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
+                z.writestr("a.txt", b"x" * 4096)
+            with zipfile.ZipFile(p) as zf:
+                with self.assertRaises(AssertionError):
+                    verify_repo._scan_zip_stream(zf, budget, 0, str(p))
 
 
 if __name__ == "__main__":

@@ -1,15 +1,21 @@
 """Repository-wide structural checks: native libraries, README links, and private-file guards."""
+import io
 import json
 import math
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
+import zipfile
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[2]
 FORBIDDEN_PREFIXES = ('infra-icons/', '.omr/', '_site/')
 INTERNAL_HOST_FRAGMENTS = ('roblox' + '.atlassian.net', 'github' + '.rbx.com')
+INTERNAL_HOST_MARKERS = [m.encode('utf-8') for m in INTERNAL_HOST_FRAGMENTS]
+ZIP_CHUNK_BYTES = 4 * 1024 * 1024
+ZIP_MAX_MEMBER_BYTES = 64 * 1024 * 1024
+ZIP_MAX_DEPTH = 3
 
 
 def git_files():
@@ -17,16 +23,79 @@ def git_files():
     return sorted(p for p in raw.decode('utf-8').split('\0') if p)
 
 
+def default_zip_budget():
+    return {'bytes': 0, 'max_bytes': 600 * 1024 * 1024, 'members': 0, 'max_members': 20000}
+
+
+def _scan_zip_stream(zf, budget, depth, label):
+    for info in zf.infolist():
+        if info.is_dir() or info.filename.endswith('/'):
+            continue
+        name = info.filename
+        pp = PurePosixPath(name)
+        assert not pp.is_absolute() and '..' not in pp.parts, f'{label}: unsafe member path {name!r}'
+        for part in pp.parts:
+            assert part not in ('infra-icons', '.omr', '__pycache__'), f'{label}: forbidden member path {name!r}'
+        assert not name.endswith(('.DS_Store', '.pyc')), f'{label}: junk member {name!r}'
+        assert info.file_size <= ZIP_MAX_MEMBER_BYTES, f'{label}: ZIP member exceeds size cap: {name}'
+
+        budget['members'] += 1
+        assert budget['members'] <= budget['max_members'], f'{label}: ZIP member count budget exceeded'
+
+        collect_nested = name.lower().endswith('.zip') and depth < ZIP_MAX_DEPTH
+        nested_parts = [] if collect_nested else None
+        member_bytes = 0
+        try:
+            with zf.open(info) as stream:
+                carry = b''
+                while True:
+                    chunk = stream.read(ZIP_CHUNK_BYTES)
+                    if not chunk:
+                        break
+                    member_bytes += len(chunk)
+                    budget['bytes'] += len(chunk)
+                    assert member_bytes <= ZIP_MAX_MEMBER_BYTES, f'{label}: member read exceeded cap {name}'
+                    assert budget['bytes'] <= budget['max_bytes'], f'{label}: total uncompressed ZIP budget exceeded'
+                    if nested_parts is not None:
+                        nested_parts.append(chunk)
+                    scan_buf = carry + chunk
+                    for marker in INTERNAL_HOST_MARKERS:
+                        assert marker not in scan_buf, f'{label}: internal host reference inside ZIP member {name!r}'
+                    carry = scan_buf[-64:]
+        except zipfile.BadZipFile as exc:
+            raise AssertionError(f'{label}: unreadable ZIP member {name!r}: {exc}') from exc
+
+        if collect_nested and nested_parts is not None:
+            inner_raw = b''.join(nested_parts)
+            try:
+                with zipfile.ZipFile(io.BytesIO(inner_raw)) as inner_zip:
+                    _scan_zip_stream(inner_zip, budget, depth + 1, f'{label}!/{name}')
+            except zipfile.BadZipFile as exc:
+                raise AssertionError(f'{label}: invalid nested ZIP member {name!r}: {exc}') from exc
+
+
+def scan_zip_file(zip_path):
+    budget = default_zip_budget()
+    try:
+        with zipfile.ZipFile(zip_path) as zf:
+            _scan_zip_stream(zf, budget, 0, str(zip_path))
+    except zipfile.BadZipFile as exc:
+        raise AssertionError(f'Invalid or corrupt tracked ZIP archive: {zip_path}: {exc}') from exc
+
+
 def check_no_private_files(files):
     for f in files:
         assert not f.startswith(FORBIDDEN_PREFIXES), f'Private/local path must not be tracked: {f}'
         assert '__pycache__' not in f and not f.endswith('.pyc') and not f.endswith('.DS_Store'), f'Junk file tracked: {f}'
-    markers = [m.encode('utf-8') for m in INTERNAL_HOST_FRAGMENTS]
+    markers = INTERNAL_HOST_MARKERS
     for f in files:
-        if f.endswith(('.zip', '.png', '.jpg', '.jpeg')):
-            continue
         p = ROOT / f
-        if not p.is_file() or p.stat().st_size > 80 * 1024 * 1024:
+        if not p.is_file():
+            continue
+        if f.lower().endswith('.zip'):
+            scan_zip_file(p)
+            continue
+        if f.endswith(('.png', '.jpg', '.jpeg')) or p.stat().st_size > 80 * 1024 * 1024:
             continue
         raw = p.read_bytes()
         for marker in markers:
