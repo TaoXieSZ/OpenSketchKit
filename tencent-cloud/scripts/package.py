@@ -27,8 +27,13 @@ if '--check' in sys.argv:
     print(f'ZIP CHECK PASS: {len(expected)} files byte-identical to worktree')
 else:
     with zipfile.ZipFile(TARGET,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
-        for name,p in expected.items():z.write(p,name)
+        for name,p in expected.items():
+            info=zipfile.ZipInfo(name,date_time=(2026,9,22,0,0,0))
+            info.compress_type=zipfile.ZIP_DEFLATED
+            info.external_attr=(0o644<<16)
+            z.writestr(info,p.read_bytes())
     with zipfile.ZipFile(TARGET) as z:
         assert z.testzip() is None
+        assert all(z.read(name)==p.read_bytes() for name,p in expected.items())
         count=len(z.namelist())
     print(f'ZIP PASS: {count} files, {TARGET.stat().st_size/1024**2:.1f} MiB')
