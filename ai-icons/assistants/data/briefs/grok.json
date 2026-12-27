@@ -1,0 +1,11 @@
+{
+  "component": "Grok",
+  "responsibility": "以 Grok 的斜向交叉标志绘制手绘图标。",
+  "semantics": ["斜向交叉", "开放结构", "锐利转角"],
+  "glyphs": ["使用固定来源的 Grok 单色 SVG 轮廓。", "保留交叉笔画的原比例与间隙。", "白色主体配黑色复描。"],
+  "secondary": "无",
+  "must_preserve": ["交叉结构准确", "不改成普通字母 X"],
+  "forbidden": ["人物", "额外文字", "对话气泡", "三维金属"],
+  "accent": "很浅的中性灰色",
+  "label": "GROK"
+}

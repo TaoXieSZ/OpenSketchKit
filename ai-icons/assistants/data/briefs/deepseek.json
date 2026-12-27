@@ -1,0 +1,11 @@
+{
+  "component": "DeepSeek",
+  "responsibility": "以 DeepSeek 鲸鱼轮廓绘制手绘图标。",
+  "semantics": ["鲸鱼", "曲线身体", "尾部上翘"],
+  "glyphs": ["使用固定来源的 DeepSeek 单色 SVG 轮廓。", "保留鲸鱼身体、尾部与内部留白。", "白色主体配黑色复描。"],
+  "secondary": "无",
+  "must_preserve": ["鲸鱼朝向和尾部结构不变", "不改成普通鱼类"],
+  "forbidden": ["写实海浪", "额外文字", "人物", "三维金属"],
+  "accent": "很浅的深蓝色",
+  "label": "DEEPSEEK"
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#865c92" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,85.482 13,75.953" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,85.229 16,75.225" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,84.666 19,74.949" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,85.415 22,75.185" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,84.584 25,73.78" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,85.122 28,75.386" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="23,25 23,70 77,70" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="28,57 40,57 47,45 53,62 61,35 68,48 76,44" fill="none" stroke="#865c92" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">TMP</text>
+</svg>

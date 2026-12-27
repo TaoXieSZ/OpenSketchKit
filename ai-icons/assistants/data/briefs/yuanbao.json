@@ -1,0 +1,11 @@
+{
+  "component": "Tencent Yuanbao",
+  "responsibility": "以腾讯元宝的圆形面部状品牌标志绘制手绘图标。",
+  "semantics": ["圆形轮廓", "内部旋线", "两个小细节"],
+  "glyphs": ["使用固定来源的 Yuanbao 单色 SVG 轮廓。", "保留圆形外框、内部旋线和两个小形细节。", "白色主体配黑色复描。"],
+  "secondary": "无",
+  "must_preserve": ["圆框和内部旋线完整", "不改成元宝金属锭"],
+  "forbidden": ["人物", "额外文字", "写实金元宝", "三维金属"],
+  "accent": "很浅的青绿色",
+  "label": "YUANBAO"
+}

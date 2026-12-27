@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#865c92" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,85.095 13,76.674" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,85.193 16,75.024" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,84.845 19,74.56" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,85.376 22,74.96" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,85.484 25,77.411" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,84.903 28,74.504" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="24,37 49,24 76,37 49,51 24,37" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="24,49 49,63 76,49" fill="none" stroke="#865c92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="24,60 49,74 76,60" fill="none" stroke="#865c92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="44,37 49,34 55,37 49,40 44,37" fill="none" stroke="#292d2e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">Redis</text>
+</svg>

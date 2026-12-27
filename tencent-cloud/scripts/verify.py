@@ -67,12 +67,21 @@ def main():
     report=load(ROOT/'data/build-report.json')
     assert report['total']==455 and report['min_geometry_iou']>=.95
     assert {s for i in report['items'] for s in i['source_paths']}==sources
+    source_render=load(ROOT/'data/render-report.json')
+    qa_sample=load(ROOT/'data/qa-sample.excalidraw')
+    assert (ROOT/'assets/all-excalidraw-validation.png').is_file()
     out=dict(status='passed',source_files=len(mapped),catalog_entries=len(catalog),
         library_entries=all_counts,native_elements=element_counts,category_entries=category_counts,
         single_files=len(singles),boards=len(list((ROOT/'output/all/boards').glob('*.excalidraw'))),
         checked_gallery_links=len(parser.links),missing_links=missing,
         min_geometry_iou=report['min_geometry_iou'],
-        browser_checks=['COS/CVM alias search','category selection',f"{len(load(ROOT/'data/qa-sample.excalidraw')['elements'])} native elements rendered in Excalidraw"],
+        browser_checks_rerun=False,
+        recorded_evidence=dict(
+            note='Historical artifacts recorded on disk; verify.py checks their presence and structure, it does not launch a browser.',
+            source_svg_renders=dict(generatedAt=source_render.get('generatedAt'),
+                total=source_render.get('total'),succeeded=source_render.get('succeeded'),failed=source_render.get('failed')),
+            qa_sample_excalidraw_elements=len(qa_sample['elements']),
+            validation_screenshot='assets/all-excalidraw-validation.png'),
         limitation='Full .excalidrawlib file import and full-library browser performance not tested')
     (ROOT/'data/verification.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps(out,ensure_ascii=False,indent=2))

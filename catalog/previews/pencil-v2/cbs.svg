@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#a57539" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,85.015 13,74.669" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,84.593 16,76.896" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,84.727 19,74.007" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,85.189 22,74.695" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,84.699 25,75.163" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,84.839 28,75.043" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="29,35 50,24.08 71,35 71,58.52 50,70.28 29,58.52 29,35 50,45.92 71,35" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="50,45.92 50,70.28" fill="none" stroke="#a57539" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="29,61 50,73 71,61" fill="none" stroke="#a57539" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="29,67 50,79 71,67" fill="none" stroke="#a57539" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">CBS</text>
+</svg>

@@ -1,0 +1,11 @@
+{
+  "component": "Kimi",
+  "responsibility": "以 Kimi 的 K 形与独立圆点标志绘制手绘图标。",
+  "semantics": ["K 形结构", "独立圆点", "开放留白"],
+  "glyphs": ["使用固定来源的 Kimi 单色 SVG 轮廓。", "保留 K 形主体与右上角独立点。", "白色主体配黑色复描。"],
+  "secondary": "无",
+  "must_preserve": ["K 形可辨认", "独立点位置不漂移"],
+  "forbidden": ["月亮人物", "额外文字", "对话框", "三维金属"],
+  "accent": "很浅的月蓝色",
+  "label": "KIMI"
+}

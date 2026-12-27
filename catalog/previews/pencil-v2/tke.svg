@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#536ea4" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,84.526 13,75.291" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,85.398 16,75.864" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,85.104 19,77.66" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,84.698 22,76.157" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,85.13 25,77.451" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,85.11 28,75.526" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="49,24 28,64 72,64 49,24" fill="none" stroke="#536ea4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="41" y="19" width="16" height="14" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<polyline points="45,26 53,26" fill="none" stroke="#536ea4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="20" y="57" width="16" height="14" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<polyline points="24,64 32,64" fill="none" stroke="#536ea4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="64" y="57" width="16" height="14" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<polyline points="68,64 76,64" fill="none" stroke="#536ea4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">TKE</text>
+</svg>

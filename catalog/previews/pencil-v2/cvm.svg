@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#536ea4" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,84.645 13,73.669" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,85.154 16,74.854" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,85.33 19,75.415" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,85.149 22,77.78" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,85.462 25,76.348" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,85.386 28,75.137" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="23" y="27" width="54" height="13" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<ellipse cx="31" cy="33" rx="2" ry="2" stroke="#536ea4" stroke-width="1.7" fill="#fffefa"/>
+<polyline points="47,33 69,33" fill="none" stroke="#536ea4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="23" y="43" width="54" height="13" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<ellipse cx="31" cy="49" rx="2" ry="2" stroke="#536ea4" stroke-width="1.7" fill="#fffefa"/>
+<polyline points="47,49 69,49" fill="none" stroke="#536ea4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="23" y="59" width="54" height="13" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<ellipse cx="31" cy="65" rx="2" ry="2" stroke="#536ea4" stroke-width="1.7" fill="#fffefa"/>
+<polyline points="47,65 69,65" fill="none" stroke="#536ea4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">CVM</text>
+</svg>

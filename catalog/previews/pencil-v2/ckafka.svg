@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#865c92" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,84.824 13,76.22" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,84.924 16,76.498" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,85.406 19,77.087" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,84.841 22,74.698" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,85.317 25,77.585" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,84.964 28,75.778" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="25" y="39" width="12" height="18" stroke="#865c92" stroke-width="2" fill="#fffefa"/>
+<rect x="42" y="39" width="12" height="18" stroke="#865c92" stroke-width="2" fill="#fffefa"/>
+<rect x="59" y="39" width="12" height="18" stroke="#865c92" stroke-width="2" fill="#fffefa"/>
+<polyline points="20,66 77,66" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="72.117,69.486 77,66 72.117,62.514" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,29 75,29" fill="none" stroke="#865c92" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">CKafka</text>
+</svg>

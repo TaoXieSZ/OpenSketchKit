@@ -1,0 +1,11 @@
+{
+  "component": "Meta AI",
+  "responsibility": "以 Meta AI 连续环形曲线绘制手绘图标。",
+  "semantics": ["连续环", "左右回路", "中心交叉"],
+  "glyphs": ["使用固定来源的 Meta AI 单色 SVG 轮廓。", "保留左右两个连续回路和中央交叉。", "白色主体配黑色复描。"],
+  "secondary": "无",
+  "must_preserve": ["曲线连续且左右对称", "不拆成两个圆"],
+  "forbidden": ["人物", "额外文字", "字母 M", "三维金属"],
+  "accent": "很浅的天蓝色",
+  "label": "META AI"
+}

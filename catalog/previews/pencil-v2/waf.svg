@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#aa5b5f" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,84.674 13,73.998" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,85.264 16,75.464" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,84.93 19,77.399" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,84.961 22,76.19" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,85.408 25,74.951" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,84.883 28,75.261" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="23" y="26" width="54" height="44" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<polyline points="23,37 77,37" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="32,48 68,48" fill="none" stroke="#aa5b5f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="32,58 68,58" fill="none" stroke="#aa5b5f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="45,39 45,47" fill="none" stroke="#aa5b5f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="55,49 55,57" fill="none" stroke="#aa5b5f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="44,59 44,67" fill="none" stroke="#aa5b5f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">WAF</text>
+</svg>

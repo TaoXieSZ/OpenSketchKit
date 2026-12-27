@@ -1,0 +1,23 @@
+{
+  "sourcePackage": "Lobe Icons static SVG",
+  "sourceRepository": "https://github.com/lobehub/lobe-icons",
+  "sourceCommit": "ea434b96e75813517b377825e01c0df61dee8836",
+  "packageLicense": "MIT",
+  "styleReference": "skills/handdraw-tech-icons/assets/style-reference.png",
+  "sourcePattern": "https://raw.githubusercontent.com/lobehub/lobe-icons/ea434b96e75813517b377825e01c0df61dee8836/packages/static-svg/icons/{source}.svg",
+  "brands": {
+    "chatgpt": {"source": "openai", "official": "https://chatgpt.com/"},
+    "claude": {"source": "claude", "official": "https://claude.ai/"},
+    "kimi": {"source": "kimi", "official": "https://kimi.com/"},
+    "deepseek": {"source": "deepseek", "official": "https://deepseek.com/"},
+    "gemini": {"source": "gemini", "official": "https://gemini.google.com/"},
+    "grok": {"source": "grok", "official": "https://grok.com/"},
+    "copilot": {"source": "copilot", "official": "https://copilot.microsoft.com/"},
+    "meta-ai": {"source": "metaai", "official": "https://www.meta.ai/"},
+    "qwen": {"source": "qwen", "official": "https://qwen.ai/"},
+    "doubao": {"source": "doubao", "official": "https://www.doubao.com/"},
+    "yuanbao": {"source": "yuanbao", "official": "https://yuanbao.tencent.com/"},
+    "perplexity": {"source": "perplexity", "official": "https://www.perplexity.ai/"}
+  },
+  "note": "Source package is MIT; brand names and logos remain trademarks of their respective owners."
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#536ea4" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,85.249 13,75.933" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,85.424 16,75.106" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,85.047 19,75.896" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,84.644 22,77.574" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,84.956 25,75.06" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,84.774 28,73.931" fill="none" stroke="#536ea4" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="22" y="25" width="56" height="47" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<polyline points="22,34 78,34" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="33,47 40,43.36 47,47 47,54.84 40,58.76 33,54.84 33,47 40,50.64 47,47" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="40,50.64 40,58.76" fill="none" stroke="#536ea4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="54,47 61,43.36 68,47 68,54.84 61,58.76 54,54.84 54,47 61,50.64 68,47" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="61,50.64 61,58.76" fill="none" stroke="#536ea4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">TCR</text>
+</svg>

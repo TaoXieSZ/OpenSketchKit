@@ -1,0 +1,62 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Repo hygiene, native libraries and README links
+        run: python3 .github/scripts/verify_repo.py
+
+      - name: Tencent Cloud structural verification and ZIP parity
+        run: |
+          python3 tencent-cloud/scripts/verify.py
+          git diff --exit-code -- tencent-cloud/data/verification.json
+          python3 tencent-cloud/scripts/package.py --check
+
+      - name: Pencil V1 deterministic rebuild
+        run: |
+          python3 tencent-cloud/pencil-icons/scripts/build.py
+          git diff --exit-code -- tencent-cloud/pencil-icons
+
+      - name: Unified catalog validation and reproducible build
+        run: |
+          python3 scripts/verify_catalog.py
+          python3 scripts/build_catalog.py
+          test -z "$(git status --porcelain -- catalog)"
+
+      - name: Skill index and ZIP sync
+        run: |
+          cmp catalog/icons.json skills/handdraw-tech-icons/data/icon-index.json
+          python3 skills/scripts/package_skill.py --check
+
+      - name: Skill search and compose tests (integration required)
+        run: OSK_REQUIRE_INTEGRATION=1 python3 skills/handdraw-tech-icons/scripts/test_search_icons.py
+
+      - name: Gallery pure-function tests
+        run: node --test site/lib.test.mjs
+
+      - name: Assemble static Pages site
+        run: python3 scripts/assemble_site.py --out "${{ runner.temp }}/osk-site"
