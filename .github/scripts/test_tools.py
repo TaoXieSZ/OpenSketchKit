@@ -365,5 +365,77 @@ class JsonEscapeAndEmbeddedPngTest(unittest.TestCase):
             self.assertTrue(all("\\" not in n for n in z.namelist()))
 
 
+class SvgSceneAndEmojiAndStandaloneRepackTest(unittest.TestCase):
+    def test_emoji_surrogate_escapes_do_not_crash_and_ascii_still_checked(self):
+        emoji_esc = "\\" + "ud83d" + "\\" + "ude00"
+        clean = ('{"text": "' + emoji_esc + ' \\u4e2d\\u6587"}').encode("utf-8")
+        self.assertFalse(verify_repo.contains_internal_host(clean))
+        esc_host = "roblox" + "\\" + "u002e" + "atlassian.net"
+        mixed = ('{"text": "' + emoji_esc + '", "link": "https://' + esc_host + '"}').encode("utf-8")
+        self.assertTrue(verify_repo.contains_internal_host(mixed))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "ok.json").write_bytes(clean)
+            with mock.patch.object(verify_repo, "ROOT", root):
+                verify_repo.check_no_private_files(["ok.json"])
+                (root / "bad.excalidraw").write_bytes(mixed)
+                with self.assertRaises(AssertionError):
+                    verify_repo.check_no_private_files(["bad.excalidraw"])
+
+    def make_svg_scene(self, scene_json, version="1"):
+        import base64
+        import zlib
+        scene_json = scene_json.encode("utf-8")
+        comp = zlib.compress(scene_json)
+        payload_obj = json.dumps(
+            {"version": "1", "encoding": "bstring", "compressed": True, "encoded": comp.decode("latin1")},
+            ensure_ascii=False,
+        )
+        raw_for_b64 = payload_obj.encode("utf-8" if version == "1" else "latin1")
+        b64 = base64.b64encode(raw_for_b64).decode("ascii")
+        return (
+            '<svg xmlns="http://www.w3.org/2000/svg"><!-- payload-type:application/vnd.excalidraw+json -->'
+            f'<!-- payload-version:{version} --><!-- payload-start -->\n{b64}\n<!-- payload-end --></svg>'
+        ).encode("utf-8")
+
+    def test_svg_embedded_base64_scenes_checked_in_files_and_zip(self):
+        marker = verify_repo.INTERNAL_HOST_FRAGMENTS[0]
+        scene = '{"type":"excalidraw","elements":[{"link":"https://' + marker + '/x"}]}'
+        for ver in ("1", "2"):
+            svg = self.make_svg_scene(scene, version=ver)
+            with self.assertRaises(AssertionError):
+                verify_repo.scan_svg_bytes(svg, f"svg-v{ver}")
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "d.svg").write_bytes(svg)
+                with mock.patch.object(verify_repo, "ROOT", root):
+                    with self.assertRaises(AssertionError):
+                        verify_repo.check_no_private_files(["d.svg"])
+                zp = root / "d.zip"
+                with zipfile.ZipFile(zp, "w") as z:
+                    z.writestr("icons/d.svg", svg)
+                with self.assertRaises(AssertionError):
+                    verify_repo.scan_zip_file(zp)
+
+        clean_svg = self.make_svg_scene('{"type":"excalidraw","elements":[{"text":"hello"}]}', version="1")
+        verify_repo.scan_svg_bytes(clean_svg, "clean-svg")
+        bad_svg = b'<svg><!-- payload-type:application/vnd.excalidraw+json --><!-- payload-start -->not-base64!!<!-- payload-end --></svg>'
+        with self.assertRaises(AssertionError):
+            verify_repo.scan_svg_bytes(bad_svg, "corrupt-svg")
+
+    def test_standalone_extracted_zip_repackages_cleanly(self):
+        import tempfile
+        zip_src = ROOT / "tencent-cloud/output/tencent-cloud-handdrawn.zip"
+        self.assertTrue(zip_src.is_file())
+        with tempfile.TemporaryDirectory() as tmp:
+            with zipfile.ZipFile(zip_src) as z:
+                z.extractall(tmp)
+            script = Path(tmp) / "tencent-cloud/scripts/package.py"
+            r1 = subprocess.run([sys.executable, "-B", str(script)], capture_output=True, text=True)
+            self.assertEqual(r1.returncode, 0, r1.stderr)
+            r2 = subprocess.run([sys.executable, "-B", str(script), "--check"], capture_output=True, text=True)
+            self.assertEqual(r2.returncode, 0, r2.stderr)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

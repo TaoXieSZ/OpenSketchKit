@@ -1,4 +1,5 @@
 """Repository-wide structural checks: native libraries, README links, and private-file guards."""
+import base64
 import io
 import json
 import math
@@ -24,6 +25,9 @@ EXCALIDRAW_PNG_KEYWORD = 'application/vnd.excalidraw+json'
 PNG_MAX_METADATA_BYTES = 64 * 1024 * 1024
 PNG_MAX_SCENE_BYTES = 64 * 1024 * 1024
 JSON_UNICODE_ESCAPE_RE = re.compile(rb'\\u([0-9a-fA-F]{4})')
+SVG_MAX_PAYLOAD_BLOCKS = 20
+SVG_MAX_PAYLOAD_B64_BYTES = 32 * 1024 * 1024
+SVG_MAX_SCENE_BYTES = 32 * 1024 * 1024
 
 
 def git_files():
@@ -61,7 +65,8 @@ def _scan_zip_stream(zf, budget, depth, label):
             )
         collect_nested = is_nested_zip
         is_png = name.lower().endswith('.png')
-        collect_bytes = collect_nested or is_png
+        is_svg = name.lower().endswith('.svg')
+        collect_bytes = collect_nested or is_png or is_svg
         member_parts = [] if collect_bytes else None
         member_bytes = 0
         try:
@@ -92,6 +97,9 @@ def _scan_zip_stream(zf, budget, depth, label):
             if member_raw.startswith(PNG_SIGNATURE):
                 scan_png_bytes(member_raw, f'{label}!/{name}')
 
+        if is_svg and member_parts is not None:
+            scan_svg_bytes(b''.join(member_parts), f'{label}!/{name}')
+
         if is_nested_zip and member_parts is not None:
             inner_raw = b''.join(member_parts)
             try:
@@ -101,8 +109,15 @@ def _scan_zip_stream(zf, budget, depth, label):
                 raise AssertionError(f'{label}: invalid nested ZIP member {name!r}: {exc}') from exc
 
 
+def _unescape_ascii_match(m):
+    code = int(m.group(1), 16)
+    if code < 128:
+        return chr(code).encode('ascii')
+    return m.group(0)
+
+
 def normalize_for_host_scan(data):
-    unescaped = JSON_UNICODE_ESCAPE_RE.sub(lambda m: chr(int(m.group(1), 16)).encode('utf-8'), data)
+    unescaped = JSON_UNICODE_ESCAPE_RE.sub(_unescape_ascii_match, data)
     return unescaped.replace(b'\\/', b'/')
 
 
@@ -126,21 +141,25 @@ def bounded_inflate(data, max_bytes, label):
         raise AssertionError(f'{label}: invalid compressed metadata: {exc}') from exc
 
 
+def _decode_scene_obj(obj, fallback_bytes, max_scene_bytes, label):
+    assert isinstance(obj, dict), f'{label}: scene metadata root must be an object'
+    if 'encoded' in obj:
+        assert obj.get('encoding') == 'bstring', f'{label}: unsupported scene encoding'
+        bstr = obj['encoded']
+        assert isinstance(bstr, str) and all(ord(c) <= 255 for c in bstr), f'{label}: invalid bstring in scene'
+        raw = bstr.encode('latin1')
+        if obj.get('compressed'):
+            return bounded_inflate(raw, max_scene_bytes, f'{label} scene')
+        return raw
+    return fallback_bytes
+
+
 def decode_excalidraw_png_scene(text_bytes, label):
     try:
         obj = json.loads(text_bytes.decode('latin1'))
     except Exception as exc:
         raise AssertionError(f'{label}: invalid JSON in Excalidraw PNG tEXt metadata') from exc
-    assert isinstance(obj, dict), f'{label}: Excalidraw PNG metadata root must be an object'
-    if 'encoded' in obj:
-        assert obj.get('encoding') == 'bstring', f'{label}: unsupported Excalidraw PNG encoding'
-        bstr = obj['encoded']
-        assert isinstance(bstr, str) and all(ord(c) <= 255 for c in bstr), f'{label}: invalid bstring in PNG scene'
-        raw = bstr.encode('latin1')
-        if obj.get('compressed'):
-            return bounded_inflate(raw, PNG_MAX_SCENE_BYTES, f'{label} scene')
-        return raw
-    return text_bytes
+    return _decode_scene_obj(obj, text_bytes, PNG_MAX_SCENE_BYTES, label)
 
 
 def scan_png_bytes(png_bytes, label):
@@ -202,6 +221,49 @@ def scan_png_file(path):
     scan_png_bytes(p.read_bytes(), str(p))
 
 
+def scan_svg_bytes(svg_bytes, label):
+    assert not contains_internal_host(svg_bytes), f'{label}: internal host string in SVG text'
+    start_marker = b'<!-- payload-start -->'
+    end_marker = b'<!-- payload-end -->'
+    pos = 0
+    blocks = 0
+    while True:
+        s = svg_bytes.find(start_marker, pos)
+        if s == -1:
+            break
+        e = svg_bytes.find(end_marker, s + len(start_marker))
+        assert e != -1, f'{label}: unterminated SVG payload block'
+        blocks += 1
+        assert blocks <= SVG_MAX_PAYLOAD_BLOCKS, f'{label}: too many SVG payload blocks'
+        seg = b''.join(svg_bytes[s + len(start_marker):e].split())
+        pos = e + len(end_marker)
+        assert len(seg) <= SVG_MAX_PAYLOAD_B64_BYTES, f'{label}: SVG payload base64 exceeds size cap'
+        if not seg:
+            raise AssertionError(f'{label}: empty SVG embedded scene payload cannot be inspected')
+        try:
+            raw_json = base64.b64decode(seg, validate=True)
+        except Exception as exc:
+            raise AssertionError(f'{label}: invalid base64 in SVG embedded scene') from exc
+        obj = None
+        for enc in ('utf-8', 'latin1'):
+            try:
+                obj = json.loads(raw_json.decode(enc))
+                break
+            except (UnicodeDecodeError, ValueError):
+                continue
+        assert isinstance(obj, dict), f'{label}: SVG embedded scene JSON must decode to an object'
+        scene_bytes = _decode_scene_obj(obj, raw_json, SVG_MAX_SCENE_BYTES, label)
+        assert not contains_internal_host(scene_bytes), f'{label}: internal host reference in embedded SVG scene'
+    if b'payload-type:' in svg_bytes and blocks == 0:
+        raise AssertionError(f'{label}: SVG declares payload-type but has no inspectable payload block')
+
+
+def scan_svg_file(path):
+    p = Path(path)
+    assert p.stat().st_size <= ZIP_MAX_MEMBER_BYTES, f'{p}: SVG file exceeds size cap'
+    scan_svg_bytes(p.read_bytes(), str(p))
+
+
 def file_has_internal_host(path, chunk_bytes=ZIP_CHUNK_BYTES):
     carry = b''
     with open(path, 'rb') as stream:
@@ -239,6 +301,9 @@ def check_no_private_files(files):
             continue
         if f.lower().endswith('.zip'):
             scan_zip_file(p)
+            continue
+        if f.lower().endswith('.svg'):
+            scan_svg_file(p)
             continue
         with open(p, 'rb') as fh:
             magic = fh.read(len(PNG_SIGNATURE))

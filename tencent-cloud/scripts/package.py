@@ -12,7 +12,9 @@ paths+=list((ROOT/'scripts').glob('*.py'))+list((ROOT/'scripts').glob('*.cjs'))
 paths += [ROOT/'data'/name for name in ['official-icons.zip','source-catalog.json','build-report.json','render-report.json','verification.json','qa-sample.excalidraw']]
 expected={(Path('tencent-cloud')/p.relative_to(ROOT)).as_posix():p for p in sorted(set(paths))}
 for doc_name in ('LICENSE','NOTICE.md'):
-    expected[(Path('tencent-cloud')/doc_name).as_posix()]=ROOT.parent/doc_name
+    repo_doc=ROOT.parent/doc_name
+    doc_src=repo_doc if repo_doc.is_file() else ROOT/doc_name
+    expected[(Path('tencent-cloud')/doc_name).as_posix()]=doc_src
 if '--check' in sys.argv:
     if not TARGET.is_file():
         raise SystemExit('ZIP missing; run python3 tencent-cloud/scripts/package.py')
