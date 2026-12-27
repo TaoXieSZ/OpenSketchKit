@@ -374,6 +374,27 @@ class RobustnessTests(unittest.TestCase):
                         doff, _ = icon_store.load_library('pkg/lib.excalidrawlib', cache_dir=tmp)
                         self.assertEqual(doff, fake_lib)
 
+    def test_force_refresh_reuses_batch_memory_cache(self):
+        from unittest import mock
+        lib = {'type': 'excalidrawlib', 'version': 2, 'libraryItems': [
+            {'id': 'i1', 'name': 'One', 'elements': sample_elements(prefix='a')},
+            {'id': 'i2', 'name': 'Two', 'elements': sample_elements(prefix='b')},
+        ]}
+        calls = []
+
+        def fake_load(rel, repo_root=None, cache_dir=None, force_refresh=False):
+            calls.append(force_refresh)
+            return lib, 'mock'
+
+        cache = {}
+        with mock.patch.object(icon_store, 'load_library', side_effect=fake_load):
+            for item_id in ('i1', 'i2', 'i1', 'i2'):
+                icon_store.get_library_item(
+                    {'library': 'pkg/lib.excalidrawlib', 'itemId': item_id, 'title': item_id},
+                    lib_cache=cache, force_refresh=True,
+                )
+            self.assertEqual(calls, [True], 'force_refresh must fetch once per library per batch, not per icon')
+
     def test_get_library_item_refreshes_stale_cache_on_miss(self):
         from unittest import mock
         old_lib = {'type': 'excalidrawlib', 'version': 2, 'libraryItems': [{'id': 'old', 'name': 'Old', 'elements': sample_elements()}]}

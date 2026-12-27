@@ -199,7 +199,7 @@ def _find_matching_item(items, entry):
 
 def get_library_item(entry, repo_root=None, cache_dir=None, lib_cache=None, force_refresh=False):
     lib_rel = entry['library']
-    if not force_refresh and lib_cache is not None and lib_rel in lib_cache:
+    if lib_cache is not None and lib_rel in lib_cache:
         lib_data = lib_cache[lib_rel]
     else:
         lib_data, _ = load_library(
