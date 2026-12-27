@@ -160,6 +160,8 @@ def main(argv=None):
     parser.add_argument('--index', default=None, help='自定义图标索引 JSON 路径')
     parser.add_argument('--text', action='store_true', help='以纯文本而非 JSON 输出搜索结果')
     args = parser.parse_args(argv)
+    if not math.isfinite(args.size) or args.size < 0:
+        parser.error('--size 必须是有限的非负数（0 表示保持原始尺寸）')
 
     try:
         index = icon_store.load_index(args.index, args.repo_root)

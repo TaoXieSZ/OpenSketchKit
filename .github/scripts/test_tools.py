@@ -351,6 +351,42 @@ class JsonEscapeAndEmbeddedPngTest(unittest.TestCase):
         clean_png = self.make_png([self.png_chunk(b"tEXt", b"Software\x00OpenSketchKit tests")])
         verify_repo.scan_png_bytes(clean_png, "test-clean-png")
 
+    def test_xml_entity_escaped_svg_checked_in_files_and_zip(self):
+        m = "roblox"
+        suffix = "atlassian" + "&#x2e;" + "net"
+        svg_hex = (
+            '<svg xmlns="http://www.w3.org/2000/svg">'
+            f'<a href="https://{m}&#x2e;{suffix}/page">link</a>'
+            '</svg>'
+        ).encode("utf-8")
+        svg_dec = (
+            '<svg xmlns="http://www.w3.org/2000/svg">'
+            f'<text>{m}&#46;{suffix}</text>'
+            '</svg>'
+        ).encode("utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            for i, svg in enumerate((svg_hex, svg_dec)):
+                with self.assertRaises(AssertionError, msg=f"svg case {i}"):
+                    verify_repo.scan_svg_bytes(svg, f"entity-svg-{i}")
+                root = Path(tmp) / f"case{i}"
+                root.mkdir()
+                (root / "icon.svg").write_bytes(svg)
+                with mock.patch.object(verify_repo, "ROOT", root):
+                    with self.assertRaises(AssertionError):
+                        verify_repo.check_no_private_files(["icon.svg"])
+                zp = root / "icons.zip"
+                with zipfile.ZipFile(zp, "w") as z:
+                    z.writestr("icons/icon.svg", svg)
+                with self.assertRaises(AssertionError):
+                    verify_repo.scan_zip_file(zp)
+
+        named = f'<svg><text>{m}&period;' + "atlassian" + '&period;net</text></svg>'
+        with self.assertRaises(AssertionError):
+            verify_repo.scan_svg_bytes(named.encode("utf-8"), "named-entity")
+
+        clean_svg = b'<svg xmlns="http://www.w3.org/2000/svg"><text>A &amp; B &lt;tag&gt;</text></svg>'
+        verify_repo.scan_svg_bytes(clean_svg, "clean-entities")
+
     def test_packagers_produce_posix_member_names(self):
         import subprocess
         r = subprocess.run([sys.executable, "-B", str(ROOT / "tencent-cloud/scripts/package.py")],

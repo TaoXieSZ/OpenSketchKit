@@ -1,5 +1,6 @@
 """Repository-wide structural checks: native libraries, README links, and private-file guards."""
 import base64
+import html
 import io
 import json
 import math
@@ -223,6 +224,10 @@ def scan_png_file(path):
 
 def scan_svg_bytes(svg_bytes, label):
     assert not contains_internal_host(svg_bytes), f'{label}: internal host string in SVG text'
+    xml_decoded = html.unescape(svg_bytes.decode('utf-8', errors='replace')).encode('utf-8', errors='ignore')
+    assert not contains_internal_host(xml_decoded), (
+        f'{label}: internal host reference after XML entity decoding in SVG text or attributes'
+    )
     start_marker = b'<!-- payload-start -->'
     end_marker = b'<!-- payload-end -->'
     pos = 0

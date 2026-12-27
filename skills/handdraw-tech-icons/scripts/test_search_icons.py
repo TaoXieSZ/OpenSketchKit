@@ -460,6 +460,23 @@ class RobustnessTests(unittest.TestCase):
                         got2, _ = icon_store.load_library('pkg/lib.excalidrawlib', cache_dir=tmp)
                         self.assertEqual(got2, lib_v2, 'digest mismatch must skip If-None-Match and fetch full content')
 
+    def test_non_finite_size_rejected_and_no_invalid_json_written(self):
+        for bad_size in ('nan', 'inf', '-inf', '-5'):
+            with self.assertRaises(ValueError):
+                icon_store.normalize_group(sample_elements(), float(bad_size))
+            with tempfile.TemporaryDirectory() as tmp:
+                out_path = Path(tmp) / 'bad.excalidraw'
+                stderr_buf = io.StringIO()
+                with contextlib.redirect_stderr(stderr_buf), self.assertRaises(SystemExit) as cm:
+                    search_icons.main(['tke', '--size', bad_size, '--compose', str(out_path)])
+                self.assertEqual(cm.exception.code, 2)
+                self.assertFalse(out_path.exists(), f'bad size {bad_size} must not write a file')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                icon_store.write_json(Path(tmp) / 'nan.json', {'x': float('nan')})
+            self.assertFalse((Path(tmp) / 'nan.json').exists(), 'write_json must serialize before writing')
+
     def test_force_refresh_reuses_batch_memory_cache(self):
         from unittest import mock
         lib = {'type': 'excalidrawlib', 'version': 2, 'libraryItems': [

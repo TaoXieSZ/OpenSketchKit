@@ -316,7 +316,9 @@ def clone_elements(elements, include_label=True, rng=None, used_ids=None):
 
 
 def normalize_group(elements, target_size=160.0):
-    if target_size <= 0:
+    if not math.isfinite(target_size) or target_size < 0:
+        raise ValueError(f'target_size 必须是有限的非负数：{target_size!r}')
+    if target_size == 0:
         return elements
     x0, y0, x1, y1 = elements_bbox(elements)
     w = max(x1 - x0, 1e-6)
@@ -398,5 +400,5 @@ def make_library(named_element_groups, rng=None, created=None):
 def write_json(path, data):
     p = Path(path).expanduser()
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + '\n', encoding='utf-8')
     return p
