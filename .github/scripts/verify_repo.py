@@ -26,6 +26,7 @@ EXCALIDRAW_PNG_KEYWORD = 'application/vnd.excalidraw+json'
 PNG_MAX_METADATA_BYTES = 64 * 1024 * 1024
 PNG_MAX_SCENE_BYTES = 64 * 1024 * 1024
 JSON_UNICODE_ESCAPE_RE = re.compile(rb'\\u([0-9a-fA-F]{4})')
+PERCENT_ESCAPE_RE = re.compile(rb'%([0-9a-fA-F]{2})')
 SVG_MAX_PAYLOAD_BLOCKS = 20
 SVG_MAX_PAYLOAD_B64_BYTES = 32 * 1024 * 1024
 SVG_MAX_SCENE_BYTES = 32 * 1024 * 1024
@@ -96,10 +97,10 @@ def _scan_zip_stream(zf, budget, depth, label):
         if is_png and member_parts is not None:
             member_raw = b''.join(member_parts)
             if member_raw.startswith(PNG_SIGNATURE):
-                scan_png_bytes(member_raw, f'{label}!/{name}')
+                scan_png_bytes(member_raw, f'{label}!/{name}', budget=budget)
 
         if is_svg and member_parts is not None:
-            scan_svg_bytes(b''.join(member_parts), f'{label}!/{name}')
+            scan_svg_bytes(b''.join(member_parts), f'{label}!/{name}', budget=budget)
 
         if is_nested_zip and member_parts is not None:
             inner_raw = b''.join(member_parts)
@@ -117,9 +118,15 @@ def _unescape_ascii_match(m):
     return m.group(0)
 
 
+def _unescape_pct_match(m):
+    code = int(m.group(1), 16)
+    return bytes([code]) if code < 128 else m.group(0)
+
+
 def normalize_for_host_scan(data):
     unescaped = JSON_UNICODE_ESCAPE_RE.sub(_unescape_ascii_match, data)
-    return unescaped.replace(b'\\/', b'/')
+    pct_decoded = PERCENT_ESCAPE_RE.sub(_unescape_pct_match, unescaped)
+    return pct_decoded.replace(b'\\/', b'/')
 
 
 def contains_internal_host(data):
@@ -127,22 +134,30 @@ def contains_internal_host(data):
     return any(marker in lowered for marker in INTERNAL_HOST_MARKERS)
 
 
-def bounded_inflate(data, max_bytes, label):
+def bounded_inflate(data, max_bytes, label, budget=None):
     try:
         d = zlib.decompressobj(zlib.MAX_WBITS)
         out = bytearray()
         view = data
         while view:
-            chunk = d.decompress(view, max_bytes + 1 - len(out))
+            limit = max_bytes - len(out)
+            if budget is not None:
+                limit = min(limit, budget['max_bytes'] - budget['bytes'])
+            assert limit >= 0, f'{label}: decompression budget exhausted'
+            chunk = d.decompress(view, limit + 1)
             out.extend(chunk)
+            if budget is not None:
+                budget['bytes'] += len(chunk)
             assert len(out) <= max_bytes, f'{label}: decompressed data exceeds size budget'
+            if budget is not None:
+                assert budget['bytes'] <= budget['max_bytes'], f'{label}: decompression exceeds shared budget'
             view = d.unconsumed_tail
         return bytes(out)
     except zlib.error as exc:
         raise AssertionError(f'{label}: invalid compressed metadata: {exc}') from exc
 
 
-def _decode_scene_obj(obj, fallback_bytes, max_scene_bytes, label):
+def _decode_scene_obj(obj, fallback_bytes, max_scene_bytes, label, budget=None):
     assert isinstance(obj, dict), f'{label}: scene metadata root must be an object'
     if 'encoded' in obj:
         assert obj.get('encoding') == 'bstring', f'{label}: unsupported scene encoding'
@@ -150,24 +165,31 @@ def _decode_scene_obj(obj, fallback_bytes, max_scene_bytes, label):
         assert isinstance(bstr, str) and all(ord(c) <= 255 for c in bstr), f'{label}: invalid bstring in scene'
         raw = bstr.encode('latin1')
         if obj.get('compressed'):
-            return bounded_inflate(raw, max_scene_bytes, f'{label} scene')
+            return bounded_inflate(raw, max_scene_bytes, f'{label} scene', budget=budget)
+        if budget is not None:
+            budget['bytes'] += len(raw)
+            assert budget['bytes'] <= budget['max_bytes'], f'{label}: scene exceeds shared budget'
         return raw
+    if budget is not None:
+        budget['bytes'] += len(fallback_bytes)
+        assert budget['bytes'] <= budget['max_bytes'], f'{label}: fallback scene exceeds shared budget'
     return fallback_bytes
 
 
-def decode_excalidraw_png_scene(text_bytes, label):
+def decode_excalidraw_png_scene(text_bytes, label, budget=None):
     try:
         obj = json.loads(text_bytes.decode('latin1'))
     except Exception as exc:
         raise AssertionError(f'{label}: invalid JSON in Excalidraw PNG tEXt metadata') from exc
-    return _decode_scene_obj(obj, text_bytes, PNG_MAX_SCENE_BYTES, label)
+    return _decode_scene_obj(obj, text_bytes, PNG_MAX_SCENE_BYTES, label, budget=budget)
 
 
-def scan_png_bytes(png_bytes, label):
+def scan_png_bytes(png_bytes, label, budget=None):
     assert png_bytes.startswith(PNG_SIGNATURE), f'{label}: invalid PNG signature'
     assert not contains_internal_host(png_bytes), f'{label}: internal host string in PNG raw bytes'
+    if budget is None:
+        budget = {'bytes': 0, 'max_bytes': PNG_MAX_METADATA_BYTES}
     offset = len(PNG_SIGNATURE)
-    meta_bytes = 0
     saw_iend = False
     while offset < len(png_bytes):
         assert offset + 12 <= len(png_bytes), f'{label}: truncated PNG chunk header'
@@ -179,26 +201,23 @@ def scan_png_bytes(png_bytes, label):
         data = png_bytes[offset + 8:offset + 8 + length]
         offset += 12 + length
         if ctype == b'tEXt':
-            meta_bytes += length
-            assert meta_bytes <= PNG_MAX_METADATA_BYTES, f'{label}: PNG metadata budget exceeded'
             keyword, sep, text = data.partition(b'\x00')
             assert sep, f'{label}: malformed PNG tEXt chunk'
             if keyword.decode('latin1') == EXCALIDRAW_PNG_KEYWORD:
-                scene_bytes = decode_excalidraw_png_scene(text, label)
+                scene_bytes = decode_excalidraw_png_scene(text, label, budget=budget)
                 assert not contains_internal_host(scene_bytes), (
                     f'{label}: internal host reference in embedded Excalidraw scene'
                 )
+            else:
+                budget['bytes'] += len(text)
+                assert budget['bytes'] <= budget['max_bytes'], f'{label}: PNG decompressed metadata budget exceeded'
             assert not contains_internal_host(text), f'{label}: internal host string in PNG tEXt chunk'
         elif ctype == b'zTXt':
-            meta_bytes += length
-            assert meta_bytes <= PNG_MAX_METADATA_BYTES, f'{label}: PNG metadata budget exceeded'
             keyword, sep, rest = data.partition(b'\x00')
             assert sep and rest[:1] == b'\x00', f'{label}: unsupported PNG zTXt method'
-            plain = bounded_inflate(rest[1:], PNG_MAX_METADATA_BYTES, f'{label} zTXt')
+            plain = bounded_inflate(rest[1:], budget['max_bytes'], f'{label} zTXt', budget=budget)
             assert not contains_internal_host(plain), f'{label}: internal host string in PNG zTXt chunk'
         elif ctype == b'iTXt':
-            meta_bytes += length
-            assert meta_bytes <= PNG_MAX_METADATA_BYTES, f'{label}: PNG metadata budget exceeded'
             keyword, sep, rest = data.partition(b'\x00')
             assert sep and len(rest) >= 2, f'{label}: malformed PNG iTXt header'
             comp_flag = rest[0]
@@ -206,7 +225,12 @@ def scan_png_bytes(png_bytes, label):
             _, sep2, after_lang = after_comp.partition(b'\x00')
             _, sep3, text_part = after_lang.partition(b'\x00')
             assert sep2 and sep3, f'{label}: malformed PNG iTXt fields'
-            plain = bounded_inflate(text_part, PNG_MAX_METADATA_BYTES, f'{label} iTXt') if comp_flag == 1 else text_part
+            if comp_flag == 1:
+                plain = bounded_inflate(text_part, budget['max_bytes'], f'{label} iTXt', budget=budget)
+            else:
+                budget['bytes'] += len(text_part)
+                assert budget['bytes'] <= budget['max_bytes'], f'{label}: PNG decompressed metadata budget exceeded'
+                plain = text_part
             assert not contains_internal_host(plain), f'{label}: internal host string in PNG iTXt chunk'
         if ctype == b'IEND':
             saw_iend = True
@@ -222,8 +246,10 @@ def scan_png_file(path):
     scan_png_bytes(p.read_bytes(), str(p))
 
 
-def scan_svg_bytes(svg_bytes, label):
+def scan_svg_bytes(svg_bytes, label, budget=None):
     assert not contains_internal_host(svg_bytes), f'{label}: internal host string in SVG text'
+    if budget is None:
+        budget = {'bytes': 0, 'max_bytes': 64 * 1024 * 1024}
     xml_decoded = html.unescape(svg_bytes.decode('utf-8', errors='replace')).encode('utf-8', errors='ignore')
     assert not contains_internal_host(xml_decoded), (
         f'{label}: internal host reference after XML entity decoding in SVG text or attributes'
@@ -257,7 +283,7 @@ def scan_svg_bytes(svg_bytes, label):
             except (UnicodeDecodeError, ValueError):
                 continue
         assert isinstance(obj, dict), f'{label}: SVG embedded scene JSON must decode to an object'
-        scene_bytes = _decode_scene_obj(obj, raw_json, SVG_MAX_SCENE_BYTES, label)
+        scene_bytes = _decode_scene_obj(obj, raw_json, SVG_MAX_SCENE_BYTES, label, budget=budget)
         assert not contains_internal_host(scene_bytes), f'{label}: internal host reference in embedded SVG scene'
     if b'payload-type:' in svg_bytes and blocks == 0:
         raise AssertionError(f'{label}: SVG declares payload-type but has no inspectable payload block')

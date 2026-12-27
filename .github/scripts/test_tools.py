@@ -473,5 +473,59 @@ class SvgSceneAndEmojiAndStandaloneRepackTest(unittest.TestCase):
             self.assertEqual(r2.returncode, 0, r2.stderr)
 
 
+class PercentEncodingAndBudgetTest(unittest.TestCase):
+    def test_percent_encoded_host_caught_everywhere(self):
+        pct = "%" + "2e"
+        encoded_url = "https://roblox" + pct + "atlassian" + pct + "net/wiki"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            p = root / "link.excalidraw"
+            p.write_bytes(('{"link":"' + encoded_url + '"}').encode("utf-8"))
+            with mock.patch.object(verify_repo, "ROOT", root):
+                with self.assertRaises(AssertionError):
+                    verify_repo.check_no_private_files(["link.excalidraw"])
+
+            zp = root / "z.zip"
+            with zipfile.ZipFile(zp, "w") as z:
+                z.writestr("scene.excalidraw", ('{"link":"' + encoded_url + '"}').encode("utf-8"))
+            with self.assertRaises(AssertionError):
+                verify_repo.scan_zip_file(zp)
+
+            scene = '{"type":"excalidraw","elements":[{"link":"' + encoded_url + '"}]}'
+            helper = JsonEscapeAndEmbeddedPngTest()
+            png = helper.excalidraw_embedded_png(scene)
+            with self.assertRaises(AssertionError):
+                verify_repo.scan_png_bytes(png, "png-pct")
+
+            svg_helper = SvgSceneAndEmojiAndStandaloneRepackTest()
+            svg = svg_helper.make_svg_scene(scene)
+            with self.assertRaises(AssertionError):
+                verify_repo.scan_svg_bytes(svg, "svg-pct")
+
+            full_pct = "".join("%" + format(ord(c), "02x") for c in verify_repo.INTERNAL_HOST_FRAGMENTS[0])
+            f2 = root / "full-pct.txt"
+            f2.write_bytes(b"Q" * 37 + full_pct.encode("ascii") + b"R" * 37)
+            self.assertTrue(verify_repo.file_has_internal_host(f2, chunk_bytes=32))
+
+    def test_decompressed_metadata_budget_accumulates_and_shares_with_zip(self):
+        import io
+        import zlib
+        helper = JsonEscapeAndEmbeddedPngTest()
+        chunk150 = helper.png_chunk(b"zTXt", b"k\x00\x00" + zlib.compress(b"A" * 150))
+        two_chunks_png = helper.make_png([chunk150, chunk150])
+        verify_repo.scan_png_bytes(two_chunks_png, "budget-ok", budget={"bytes": 0, "max_bytes": 400})
+        with self.assertRaises(AssertionError):
+            verify_repo.scan_png_bytes(two_chunks_png, "budget-over", budget={"bytes": 0, "max_bytes": 200})
+
+        with tempfile.TemporaryDirectory() as tmp:
+            zp = Path(tmp) / "png-budget.zip"
+            with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
+                z.writestr("a.png", two_chunks_png)
+            budget = {"bytes": 0, "max_bytes": 180, "members": 0, "max_members": 100}
+            with zipfile.ZipFile(zp) as zf:
+                with self.assertRaises(AssertionError):
+                    verify_repo._scan_zip_stream(zf, budget, 0, str(zp))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
