@@ -334,6 +334,41 @@ class RobustnessTests(unittest.TestCase):
                     with self.assertRaises(RuntimeError):
                         icon_store.load_library('other/pkg.excalidrawlib', cache_dir=str(Path(tmp) / 'empty'))
 
+    def test_non_object_json_cache_recovers_via_network_even_with_force_refresh(self):
+        from unittest import mock
+        fake_lib = {
+            'type': 'excalidrawlib', 'version': 2,
+            'libraryItems': [{'id': 'ok1', 'name': 'OK', 'elements': sample_elements()}],
+        }
+        raw_bytes = json.dumps(fake_lib).encode('utf-8')
+
+        class FakeResp:
+            headers = {}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return raw_bytes
+
+        for bad_payload in (b'[]', b'"string-root"', b'123'):
+            with tempfile.TemporaryDirectory() as tmp:
+                entry = {'library': 'pkg/lib.excalidrawlib', 'itemId': 'ok1', 'title': 'OK'}
+                with mock.patch.object(icon_store, 'find_repo_root', return_value=None):
+                    with mock.patch.object(icon_store.urllib.request, 'urlopen', return_value=FakeResp()) as m_get:
+                        icon_store.load_library('pkg/lib.excalidrawlib', cache_dir=tmp)
+                        cache_files = [p for p in Path(tmp).rglob('*.excalidrawlib')]
+                        self.assertEqual(len(cache_files), 1)
+                        for force in (False, True):
+                            cache_files[0].write_bytes(bad_payload)
+                            m_get.reset_mock()
+                            got = icon_store.get_library_item(entry, cache_dir=tmp, force_refresh=force)
+                            self.assertEqual(got['id'], 'ok1')
+                            self.assertEqual(m_get.call_count, 1)
+
     def test_cache_ttl_etag_304_and_offline_fallback(self):
         import urllib.error
         from unittest import mock

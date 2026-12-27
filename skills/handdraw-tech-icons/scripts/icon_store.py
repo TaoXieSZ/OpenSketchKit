@@ -77,7 +77,7 @@ def _validate_rel_path(rel, suffix):
 
 def _parse_library(raw, origin):
     data = json.loads(raw)
-    if data.get('type') != 'excalidrawlib' or not isinstance(data.get('libraryItems'), list):
+    if not isinstance(data, dict) or data.get('type') != 'excalidrawlib' or not isinstance(data.get('libraryItems'), list):
         raise ValueError(f'不是有效的 Excalidraw 素材库文件：{origin}')
     return data
 
@@ -189,10 +189,10 @@ def load_library(lib_rel, repo_root=None, cache_dir=None, ref=None, timeout=30, 
 
 def _find_matching_item(items, entry):
     for it in items:
-        if it.get('id') == entry['itemId']:
+        if isinstance(it, dict) and it.get('id') == entry['itemId']:
             return it
     for it in items:
-        if it.get('name') == entry.get('title'):
+        if isinstance(it, dict) and it.get('name') == entry.get('title'):
             return it
     return None
 
