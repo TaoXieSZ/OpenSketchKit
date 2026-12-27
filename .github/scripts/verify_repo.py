@@ -15,6 +15,7 @@ INTERNAL_HOST_FRAGMENTS = ('roblox' + '.atlassian.net', 'github' + '.rbx.com')
 INTERNAL_HOST_MARKERS = [m.encode('utf-8') for m in INTERNAL_HOST_FRAGMENTS]
 ZIP_CHUNK_BYTES = 4 * 1024 * 1024
 ZIP_MAX_MEMBER_BYTES = 64 * 1024 * 1024
+ZIP_MAX_NESTED_BYTES = 32 * 1024 * 1024
 ZIP_MAX_DEPTH = 3
 
 
@@ -42,7 +43,15 @@ def _scan_zip_stream(zf, budget, depth, label):
         budget['members'] += 1
         assert budget['members'] <= budget['max_members'], f'{label}: ZIP member count budget exceeded'
 
-        collect_nested = name.lower().endswith('.zip') and depth < ZIP_MAX_DEPTH
+        is_nested_zip = name.lower().endswith('.zip')
+        if is_nested_zip:
+            assert depth < ZIP_MAX_DEPTH, (
+                f'{label}: nested ZIP exceeds max inspection depth {ZIP_MAX_DEPTH}: {name!r} (refusing uninspected archive)'
+            )
+            assert info.file_size <= ZIP_MAX_NESTED_BYTES, (
+                f'{label}: nested ZIP exceeds in-memory size cap: {name!r}'
+            )
+        collect_nested = is_nested_zip
         nested_parts = [] if collect_nested else None
         member_bytes = 0
         try:

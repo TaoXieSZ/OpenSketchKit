@@ -195,6 +195,38 @@ class ZipPrivacyGuardTest(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 verify_repo.scan_zip_file(p)
 
+    def test_nested_zip_depth_limit_rejects_uninspected_archive(self):
+        import io
+        import zipfile
+
+        def zip_bytes(entries):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+                for name, data in entries:
+                    z.writestr(name, data)
+            return buf.getvalue()
+
+        # depth 0 outer -> l1 (depth 1) -> l2 (depth 2) -> l3 (depth 3): clean l3 contents ARE inspected.
+        l3 = zip_bytes([("plain.txt", b"public text")])
+        l2 = zip_bytes([("l3.zip", l3)])
+        l1 = zip_bytes([("l2.zip", l2)])
+        outer_ok = zip_bytes([("l1.zip", l1)])
+        with tempfile.TemporaryDirectory() as tmp:
+            ok_path = Path(tmp) / "depth-ok.zip"
+            ok_path.write_bytes(outer_ok)
+            verify_repo.scan_zip_file(ok_path)
+
+            # One deeper: a .zip member examined at depth 3 must be rejected, never skipped.
+            l4 = zip_bytes([("level4-content.zip", zip_bytes([("hidden.txt", b"secret")]))])
+            l3_deep = zip_bytes([("l4.zip", l4)])
+            l2_deep = zip_bytes([("l3.zip", l3_deep)])
+            l1_deep = zip_bytes([("l2.zip", l2_deep)])
+            too_deep = zip_bytes([("l1.zip", l1_deep)])
+            deep_path = Path(tmp) / "depth-too-deep.zip"
+            deep_path.write_bytes(too_deep)
+            with self.assertRaises(AssertionError):
+                verify_repo.scan_zip_file(deep_path)
+
     def test_zip_budget_limit_rejects_oversized_uncompressed_content(self):
         budget = verify_repo.default_zip_budget()
         budget["max_bytes"] = 16
