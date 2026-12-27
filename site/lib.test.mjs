@@ -376,6 +376,16 @@ test('filterAndRankItems: haystack falls back to name/title/aliases when search 
   assert.deepEqual(filterAndRankItems(bare, { query: 'load balancer' }).map((i) => i.id), ['z']);
 });
 
+test('elementsToSvg: prefers rendered wrapped text over unwrapped originalText', () => {
+  const svg = elementsToSvg([{
+    id: 't-wrap', type: 'text', x: -34, y: 208, width: 260, height: 35,
+    fontSize: 14, textAlign: 'center', originalText: 'Elasticsearch Service', text: 'Elasticsearch \nService', strokeColor: '#0052d9',
+  }]);
+  assert.ok(svg.includes('<tspan x="96" dy="0.85em">Elasticsearch </tspan>'), svg);
+  assert.ok(svg.includes('<tspan x="96" dy="1.25em">Service</tspan>'), svg);
+  assert.ok(!svg.includes('>Elasticsearch Service</tspan>'));
+});
+
 test('elementsToSvg: textAlign maps to text-anchor and centered/right anchor X', () => {
   const mk = (align, id) => ({ id, type: 'text', x: 10, y: 20, width: 160, height: 27.5, fontSize: 22, textAlign: align, originalText: '第一行\n第二行', strokeColor: '#111' });
   const svg = elementsToSvg([mk('center', 'c'), mk('right', 'r'), mk('left', 'l')]);

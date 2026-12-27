@@ -217,7 +217,8 @@ export function elementsToSvg(elements, { padding = 16 } = {}) {
     } else if (e.type === 'text') {
       const fontSize = e.fontSize || 16;
       const lineHeight = e.lineHeight || 1.25;
-      const lines = String(e.originalText || e.text || '').split('\n');
+      const renderedText = typeof e.text === 'string' && e.text.length > 0 ? e.text : (e.originalText || '');
+      const lines = String(renderedText).split('\n');
       const align = e.textAlign || 'left';
       const boxW = e.width ?? 0;
       const anchorX = align === 'center' ? x + boxW / 2 : align === 'right' ? x + boxW : x;

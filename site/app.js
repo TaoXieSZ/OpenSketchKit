@@ -461,8 +461,24 @@ function renderGrid() {
 
 function loadMore() {
   if (state.visibleCount >= state.filtered.length) return;
+  const prevCount = state.visibleCount;
   state.visibleCount = Math.min(state.visibleCount + PAGE_SIZE, state.filtered.length);
-  renderGrid();
+  if (grid.children.length === prevCount) {
+    const frag = document.createDocumentFragment();
+    let firstNewCard = null;
+    for (const item of state.filtered.slice(prevCount, state.visibleCount)) {
+      const card = createCard(item);
+      cardEls.set(item.id, card);
+      if (!firstNewCard) firstNewCard = card;
+      frag.appendChild(card);
+    }
+    const hadFocusOnLoadMore = document.activeElement === loadMoreBtn;
+    grid.appendChild(frag);
+    loadMoreBtn.hidden = state.visibleCount >= state.filtered.length;
+    if (hadFocusOnLoadMore && loadMoreBtn.hidden && firstNewCard) firstNewCard.focus();
+  } else {
+    renderGrid();
+  }
 }
 
 /* ---------- selection ---------- */
