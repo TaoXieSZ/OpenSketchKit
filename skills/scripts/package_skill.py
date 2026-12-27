@@ -21,7 +21,7 @@ def build_bytes():
     )
     with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for path in files:
-            arcname = str(Path(SOURCE.name) / path.relative_to(SOURCE))
+            arcname = (Path(SOURCE.name) / path.relative_to(SOURCE)).as_posix()
             info = zipfile.ZipInfo(arcname, date_time=FIXED_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = (0o644 & 0xFFFF) << 16

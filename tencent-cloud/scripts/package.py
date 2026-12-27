@@ -10,9 +10,9 @@ paths+=list((ROOT/'assets/all').glob('*.svg'))
 paths += [ROOT/'assets/all-contact-sheet.png',ROOT/'assets/all-excalidraw-validation.png',ROOT/'assets/preview.png']
 paths+=list((ROOT/'scripts').glob('*.py'))+list((ROOT/'scripts').glob('*.cjs'))
 paths += [ROOT/'data'/name for name in ['official-icons.zip','source-catalog.json','build-report.json','render-report.json','verification.json','qa-sample.excalidraw']]
-expected={str(Path('tencent-cloud')/p.relative_to(ROOT)):p for p in sorted(set(paths))}
+expected={(Path('tencent-cloud')/p.relative_to(ROOT)).as_posix():p for p in sorted(set(paths))}
 for doc_name in ('LICENSE','NOTICE.md'):
-    expected[str(Path('tencent-cloud')/doc_name)]=ROOT.parent/doc_name
+    expected[(Path('tencent-cloud')/doc_name).as_posix()]=ROOT.parent/doc_name
 if '--check' in sys.argv:
     if not TARGET.is_file():
         raise SystemExit('ZIP missing; run python3 tencent-cloud/scripts/package.py')

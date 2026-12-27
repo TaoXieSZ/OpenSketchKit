@@ -4,18 +4,26 @@ import json
 import math
 from pathlib import Path, PurePosixPath
 import re
+import struct
 import subprocess
 import sys
 import zipfile
+import zlib
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[2]
 INTERNAL_HOST_FRAGMENTS = ('roblox' + '.atlassian.net', 'github' + '.rbx.com')
 INTERNAL_HOST_MARKERS = [m.encode('utf-8') for m in INTERNAL_HOST_FRAGMENTS]
 ZIP_CHUNK_BYTES = 4 * 1024 * 1024
+SCAN_CARRY_BYTES = 512
 ZIP_MAX_MEMBER_BYTES = 64 * 1024 * 1024
 ZIP_MAX_NESTED_BYTES = 32 * 1024 * 1024
 ZIP_MAX_DEPTH = 3
+PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
+EXCALIDRAW_PNG_KEYWORD = 'application/vnd.excalidraw+json'
+PNG_MAX_METADATA_BYTES = 64 * 1024 * 1024
+PNG_MAX_SCENE_BYTES = 64 * 1024 * 1024
+JSON_UNICODE_ESCAPE_RE = re.compile(rb'\\u([0-9a-fA-F]{4})')
 
 
 def git_files():
@@ -52,7 +60,9 @@ def _scan_zip_stream(zf, budget, depth, label):
                 f'{label}: nested ZIP exceeds in-memory size cap: {name!r}'
             )
         collect_nested = is_nested_zip
-        nested_parts = [] if collect_nested else None
+        is_png = name.lower().endswith('.png')
+        collect_bytes = collect_nested or is_png
+        member_parts = [] if collect_bytes else None
         member_bytes = 0
         try:
             with zf.open(info) as stream:
@@ -65,16 +75,25 @@ def _scan_zip_stream(zf, budget, depth, label):
                     budget['bytes'] += len(chunk)
                     assert member_bytes <= ZIP_MAX_MEMBER_BYTES, f'{label}: member read exceeded cap {name}'
                     assert budget['bytes'] <= budget['max_bytes'], f'{label}: total uncompressed ZIP budget exceeded'
-                    if nested_parts is not None:
-                        nested_parts.append(chunk)
+                    if member_bytes == len(chunk) and chunk.startswith(PNG_SIGNATURE) and not collect_bytes:
+                        is_png = True
+                        collect_bytes = True
+                        member_parts = []
+                    if collect_bytes and member_parts is not None:
+                        member_parts.append(chunk)
                     scan_buf = carry + chunk
                     assert not contains_internal_host(scan_buf), f'{label}: internal host reference inside ZIP member {name!r}'
-                    carry = scan_buf[-64:]
+                    carry = scan_buf[-SCAN_CARRY_BYTES:]
         except zipfile.BadZipFile as exc:
             raise AssertionError(f'{label}: unreadable ZIP member {name!r}: {exc}') from exc
 
-        if collect_nested and nested_parts is not None:
-            inner_raw = b''.join(nested_parts)
+        if is_png and member_parts is not None:
+            member_raw = b''.join(member_parts)
+            if member_raw.startswith(PNG_SIGNATURE):
+                scan_png_bytes(member_raw, f'{label}!/{name}')
+
+        if is_nested_zip and member_parts is not None:
+            inner_raw = b''.join(member_parts)
             try:
                 with zipfile.ZipFile(io.BytesIO(inner_raw)) as inner_zip:
                     _scan_zip_stream(inner_zip, budget, depth + 1, f'{label}!/{name}')
@@ -82,9 +101,105 @@ def _scan_zip_stream(zf, budget, depth, label):
                 raise AssertionError(f'{label}: invalid nested ZIP member {name!r}: {exc}') from exc
 
 
+def normalize_for_host_scan(data):
+    unescaped = JSON_UNICODE_ESCAPE_RE.sub(lambda m: chr(int(m.group(1), 16)).encode('utf-8'), data)
+    return unescaped.replace(b'\\/', b'/')
+
+
 def contains_internal_host(data):
-    lowered = data.lower()
+    lowered = normalize_for_host_scan(data).lower()
     return any(marker in lowered for marker in INTERNAL_HOST_MARKERS)
+
+
+def bounded_inflate(data, max_bytes, label):
+    try:
+        d = zlib.decompressobj(zlib.MAX_WBITS)
+        out = bytearray()
+        view = data
+        while view:
+            chunk = d.decompress(view, max_bytes + 1 - len(out))
+            out.extend(chunk)
+            assert len(out) <= max_bytes, f'{label}: decompressed data exceeds size budget'
+            view = d.unconsumed_tail
+        return bytes(out)
+    except zlib.error as exc:
+        raise AssertionError(f'{label}: invalid compressed metadata: {exc}') from exc
+
+
+def decode_excalidraw_png_scene(text_bytes, label):
+    try:
+        obj = json.loads(text_bytes.decode('latin1'))
+    except Exception as exc:
+        raise AssertionError(f'{label}: invalid JSON in Excalidraw PNG tEXt metadata') from exc
+    assert isinstance(obj, dict), f'{label}: Excalidraw PNG metadata root must be an object'
+    if 'encoded' in obj:
+        assert obj.get('encoding') == 'bstring', f'{label}: unsupported Excalidraw PNG encoding'
+        bstr = obj['encoded']
+        assert isinstance(bstr, str) and all(ord(c) <= 255 for c in bstr), f'{label}: invalid bstring in PNG scene'
+        raw = bstr.encode('latin1')
+        if obj.get('compressed'):
+            return bounded_inflate(raw, PNG_MAX_SCENE_BYTES, f'{label} scene')
+        return raw
+    return text_bytes
+
+
+def scan_png_bytes(png_bytes, label):
+    assert png_bytes.startswith(PNG_SIGNATURE), f'{label}: invalid PNG signature'
+    assert not contains_internal_host(png_bytes), f'{label}: internal host string in PNG raw bytes'
+    offset = len(PNG_SIGNATURE)
+    meta_bytes = 0
+    saw_iend = False
+    while offset < len(png_bytes):
+        assert offset + 12 <= len(png_bytes), f'{label}: truncated PNG chunk header'
+        length = struct.unpack('>I', png_bytes[offset:offset + 4])[0]
+        ctype = png_bytes[offset + 4:offset + 8]
+        assert length <= 32 * 1024 * 1024 and offset + 12 + length <= len(png_bytes), (
+            f'{label}: PNG chunk length out of bounds'
+        )
+        data = png_bytes[offset + 8:offset + 8 + length]
+        offset += 12 + length
+        if ctype == b'tEXt':
+            meta_bytes += length
+            assert meta_bytes <= PNG_MAX_METADATA_BYTES, f'{label}: PNG metadata budget exceeded'
+            keyword, sep, text = data.partition(b'\x00')
+            assert sep, f'{label}: malformed PNG tEXt chunk'
+            if keyword.decode('latin1') == EXCALIDRAW_PNG_KEYWORD:
+                scene_bytes = decode_excalidraw_png_scene(text, label)
+                assert not contains_internal_host(scene_bytes), (
+                    f'{label}: internal host reference in embedded Excalidraw scene'
+                )
+            assert not contains_internal_host(text), f'{label}: internal host string in PNG tEXt chunk'
+        elif ctype == b'zTXt':
+            meta_bytes += length
+            assert meta_bytes <= PNG_MAX_METADATA_BYTES, f'{label}: PNG metadata budget exceeded'
+            keyword, sep, rest = data.partition(b'\x00')
+            assert sep and rest[:1] == b'\x00', f'{label}: unsupported PNG zTXt method'
+            plain = bounded_inflate(rest[1:], PNG_MAX_METADATA_BYTES, f'{label} zTXt')
+            assert not contains_internal_host(plain), f'{label}: internal host string in PNG zTXt chunk'
+        elif ctype == b'iTXt':
+            meta_bytes += length
+            assert meta_bytes <= PNG_MAX_METADATA_BYTES, f'{label}: PNG metadata budget exceeded'
+            keyword, sep, rest = data.partition(b'\x00')
+            assert sep and len(rest) >= 2, f'{label}: malformed PNG iTXt header'
+            comp_flag = rest[0]
+            after_comp = rest[2:]
+            _, sep2, after_lang = after_comp.partition(b'\x00')
+            _, sep3, text_part = after_lang.partition(b'\x00')
+            assert sep2 and sep3, f'{label}: malformed PNG iTXt fields'
+            plain = bounded_inflate(text_part, PNG_MAX_METADATA_BYTES, f'{label} iTXt') if comp_flag == 1 else text_part
+            assert not contains_internal_host(plain), f'{label}: internal host string in PNG iTXt chunk'
+        if ctype == b'IEND':
+            saw_iend = True
+            tail = png_bytes[offset:offset + 16 * 1024 * 1024]
+            assert not contains_internal_host(tail), f'{label}: internal host string in PNG trailing data'
+            break
+    assert saw_iend, f'{label}: PNG missing IEND chunk'
+
+
+def scan_png_file(path):
+    p = Path(path)
+    assert p.stat().st_size <= 64 * 1024 * 1024, f'{p}: PNG file exceeds size cap'
+    scan_png_bytes(p.read_bytes(), str(p))
 
 
 def file_has_internal_host(path, chunk_bytes=ZIP_CHUNK_BYTES):
@@ -97,7 +212,7 @@ def file_has_internal_host(path, chunk_bytes=ZIP_CHUNK_BYTES):
             scan_buf = carry + chunk
             if contains_internal_host(scan_buf):
                 return True
-            carry = scan_buf[-64:]
+            carry = scan_buf[-SCAN_CARRY_BYTES:]
     return False
 
 
@@ -125,9 +240,12 @@ def check_no_private_files(files):
         if f.lower().endswith('.zip'):
             scan_zip_file(p)
             continue
-        if f.lower().endswith(('.png', '.jpg', '.jpeg')):
-            continue
-        assert not file_has_internal_host(p), f'Internal host reference found in public file: {f}'
+        with open(p, 'rb') as fh:
+            magic = fh.read(len(PNG_SIGNATURE))
+        if magic == PNG_SIGNATURE:
+            scan_png_file(p)
+        else:
+            assert not file_has_internal_host(p), f'Internal host reference found in public file: {f}'
 
 
 def check_libraries(files):

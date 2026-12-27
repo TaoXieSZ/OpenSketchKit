@@ -1,10 +1,13 @@
 """Guard tests for scripts/assemble_site.py and scripts/verify_catalog.py (stdlib only)."""
 import json
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSEMBLE = ROOT / "scripts" / "assemble_site.py"
@@ -262,6 +265,104 @@ class ZipPrivacyGuardTest(unittest.TestCase):
             with zipfile.ZipFile(p) as zf:
                 with self.assertRaises(AssertionError):
                     verify_repo._scan_zip_stream(zf, budget, 0, str(p))
+
+
+class JsonEscapeAndEmbeddedPngTest(unittest.TestCase):
+    @staticmethod
+    def png_chunk(ctype, data):
+        import struct
+        import zlib
+        crc = zlib.crc32(ctype + data) & 0xFFFFFFFF
+        return struct.pack(">I", len(data)) + ctype + data + struct.pack(">I", crc)
+
+    def make_png(self, extra_chunks):
+        import zlib
+        ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
+        return (
+            b"\x89PNG\r\n\x1a\n"
+            + self.png_chunk(b"IHDR", ihdr)
+            + b"".join(extra_chunks)
+            + self.png_chunk(b"IEND", b"")
+        )
+
+    def excalidraw_embedded_png(self, scene_json_text):
+        import json
+        import zlib
+        compressed = zlib.compress(scene_json_text.encode("utf-8"))
+        bstring = compressed.decode("latin1")
+        payload = json.dumps(
+            {"version": "1", "encoding": "bstring", "compressed": True, "encoded": bstring},
+            ensure_ascii=False,
+        ).encode("latin1")
+        text_data = b"application/vnd.excalidraw+json\x00" + payload
+        return self.make_png([self.png_chunk(b"tEXt", text_data)])
+
+    def test_json_unicode_escape_caught_in_file_zip_and_across_chunks(self):
+        esc_host = "roblox" + "\\" + "u002e" + "atlassian" + "\\" + "u002e" + "net"
+        esc_all = "".join("\\u%04x" % ord(c) for c in verify_repo.INTERNAL_HOST_FRAGMENTS[0])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scene = root / "scene.excalidraw"
+            scene.write_bytes(('{"link": "https://' + esc_host + '/wiki"}').encode("utf-8"))
+            with mock.patch.object(verify_repo, "ROOT", root):
+                with self.assertRaises(AssertionError):
+                    verify_repo.check_no_private_files(["scene.excalidraw"])
+
+            pzip = root / "escaped.zip"
+            with zipfile.ZipFile(pzip, "w") as z:
+                z.writestr("scene.excalidraw", ('{"link":"https://' + esc_host + '"}').encode("utf-8"))
+            with self.assertRaises(AssertionError):
+                verify_repo.scan_zip_file(pzip)
+
+            all_esc_file = root / "all-escaped.txt"
+            all_esc_file.write_bytes(b"X" * 31 + esc_all.encode("ascii") + b"Y" * 31)
+            self.assertTrue(verify_repo.file_has_internal_host(all_esc_file, chunk_bytes=32))
+
+    def test_embedded_scene_png_and_ztxt_checked_also_inside_zip(self):
+        import io
+        import zlib
+        marker = "roblox" + ".atlassian.net"
+        scene_plain = '{"type":"excalidraw","elements":[{"link":"https://' + marker + '/a"}]}'
+        scene_escaped = scene_plain.replace(marker, "roblox" + "\\" + "u002e" + "atlassian.net")
+
+        compressed_png = self.excalidraw_embedded_png(scene_escaped)
+        with self.assertRaises(AssertionError):
+            verify_repo.scan_png_bytes(compressed_png, "test-compressed-scene")
+
+        legacy_text = scene_plain.encode("latin1")
+        legacy_png = self.make_png([
+            self.png_chunk(b"tEXt", b"application/vnd.excalidraw+json\x00" + legacy_text)
+        ])
+        with self.assertRaises(AssertionError):
+            verify_repo.scan_png_bytes(legacy_png, "test-legacy-scene")
+
+        ztxt_data = b"comment\x00\x00" + zlib.compress(("visit " + marker).encode("utf-8"))
+        ztxt_png = self.make_png([self.png_chunk(b"zTXt", ztxt_data)])
+        with self.assertRaises(AssertionError):
+            verify_repo.scan_png_bytes(ztxt_png, "test-ztxt")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            zp = Path(tmp) / "with-png.zip"
+            with zipfile.ZipFile(zp, "w") as z:
+                z.writestr("icons/preview.png", compressed_png)
+            with self.assertRaises(AssertionError):
+                verify_repo.scan_zip_file(zp)
+
+        clean_png = self.make_png([self.png_chunk(b"tEXt", b"Software\x00OpenSketchKit tests")])
+        verify_repo.scan_png_bytes(clean_png, "test-clean-png")
+
+    def test_packagers_produce_posix_member_names(self):
+        import subprocess
+        r = subprocess.run([sys.executable, "-B", str(ROOT / "tencent-cloud/scripts/package.py")],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with zipfile.ZipFile(ROOT / "tencent-cloud/output/tencent-cloud-handdrawn.zip") as z:
+            self.assertTrue(all("\\" not in n for n in z.namelist()))
+        r2 = subprocess.run([sys.executable, "-B", str(ROOT / "skills/scripts/package_skill.py")],
+                            capture_output=True, text=True)
+        self.assertEqual(r2.returncode, 0, r2.stderr)
+        with zipfile.ZipFile(ROOT / "skills/output/handdraw-tech-icons.zip") as z:
+            self.assertTrue(all("\\" not in n for n in z.namelist()))
 
 
 if __name__ == "__main__":
