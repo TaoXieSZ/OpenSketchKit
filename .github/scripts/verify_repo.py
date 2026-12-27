@@ -10,7 +10,6 @@ import zipfile
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[2]
-FORBIDDEN_PREFIXES = ('infra-icons/', '.omr/', '_site/')
 INTERNAL_HOST_FRAGMENTS = ('roblox' + '.atlassian.net', 'github' + '.rbx.com')
 INTERNAL_HOST_MARKERS = [m.encode('utf-8') for m in INTERNAL_HOST_FRAGMENTS]
 ZIP_CHUNK_BYTES = 4 * 1024 * 1024
@@ -33,6 +32,7 @@ def _scan_zip_stream(zf, budget, depth, label):
         if info.is_dir() or info.filename.endswith('/'):
             continue
         name = info.filename
+        assert '\\' not in name, f'{label}: backslash not allowed in ZIP member path: {name!r}'
         pp = PurePosixPath(name)
         assert not pp.is_absolute() and '..' not in pp.parts, f'{label}: unsafe member path {name!r}'
         for part in pp.parts:
@@ -112,8 +112,12 @@ def scan_zip_file(zip_path):
 
 def check_no_private_files(files):
     for f in files:
-        assert not f.startswith(FORBIDDEN_PREFIXES), f'Private/local path must not be tracked: {f}'
-        assert '__pycache__' not in f and not f.endswith('.pyc') and not f.endswith('.DS_Store'), f'Junk file tracked: {f}'
+        parts = PurePosixPath(f).parts
+        assert '\\' not in f, f'Backslash in tracked path not allowed: {f}'
+        assert 'infra-icons' not in parts and '.omr' not in parts and '_site' not in parts, (
+            f'Private or local build directory segment must not be tracked: {f}'
+        )
+        assert '__pycache__' not in parts and not f.endswith('.pyc') and not f.endswith('.DS_Store'), f'Junk file tracked: {f}'
     for f in files:
         p = ROOT / f
         if not p.is_file():

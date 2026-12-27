@@ -34,6 +34,7 @@ def is_str_list(v):
 def guard_path(rel, kind):
     assert isinstance(rel, str) and rel, f"{kind} path empty"
     assert not rel.startswith("/"), f"{kind} absolute path: {rel}"
+    assert "\\" not in rel, f"{kind} backslash in path not allowed: {rel}"
     assert ".." not in Path(rel).parts, f"{kind} path traversal: {rel}"
     for pref in FORBIDDEN_PREFIXES:
         assert not rel.startswith(pref), f"{kind} references private area: {rel}"

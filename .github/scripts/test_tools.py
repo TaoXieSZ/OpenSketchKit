@@ -155,6 +155,19 @@ class ZipPrivacyGuardTest(unittest.TestCase):
             self.make_zip(p, [("icons/a.svg", b"<svg/>"), ("nested/inner.zip", inner_buf.getvalue())])
             verify_repo.scan_zip_file(p)
 
+    def test_backslash_and_nested_private_segments_rejected(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            for i, member in enumerate(("infra-icons\\private-note.txt", ".omr\\notes.txt", "a\\b.txt")):
+                p = Path(tmp) / f"bs-{i}.zip"
+                self.make_zip(p, [(member, b"content without hosts")])
+                with self.assertRaises(AssertionError, msg=member):
+                    verify_repo.scan_zip_file(p)
+
+        for tracked in ("fixtures/infra-icons/brief.json", "sub/.omr/state.json", "nested/_site/out.txt", "a\\b.txt"):
+            with self.assertRaises(AssertionError, msg=tracked):
+                verify_repo.check_no_private_files([tracked])
+
     def test_private_member_paths_and_hosts_in_zip_and_nested_zip_fail(self):
         import io
         import zipfile
