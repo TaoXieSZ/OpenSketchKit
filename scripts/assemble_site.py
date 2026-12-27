@@ -45,9 +45,9 @@ def guard_rel(rel):
 
 
 def prepare_out(out, force):
-    # Hard refuses: never wipe the repo, its ancestors, root, home, or the sources.
-    if out in (ROOT, Path("/"), HOME):
-        raise SystemExit(f"refusing to assemble into protected path: {out}")
+    # Hard refuses: never wipe the repo, its ancestors, root, home, temp roots, or the sources.
+    if out in (ROOT, Path("/"), HOME) or out in temp_roots():
+        raise SystemExit(f"refusing to use protected or temp root path as output (choose a dedicated subdir): {out}")
     if ROOT.is_relative_to(out):
         raise SystemExit(f"refusing to assemble into the repo or an ancestor: {out}")
     if out.exists():
@@ -136,6 +136,10 @@ def main():
         copy_file(src, out / rel)
 
     # 4) GitHub Pages niceties + marker. Self-contained 404 (no relative app.js/css to break on deep paths).
+    for doc_name in ("LICENSE", "NOTICE.md"):
+        doc_src = ROOT / doc_name
+        assert doc_src.is_file(), f"missing {doc_src}"
+        copy_file(doc_src, out / doc_name)
     (out / ".nojekyll").write_text("", encoding="utf-8")
     (out / "404.html").write_text(FALLBACK_404_HTML, encoding="utf-8")
     (out / MARKER).write_text("OpenSketchKit assembled site\n", encoding="utf-8")

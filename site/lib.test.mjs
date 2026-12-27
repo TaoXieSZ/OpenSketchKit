@@ -289,7 +289,7 @@ test('elementsToSvg: ellipse and multi-line text with tspans', () => {
     text({ x: 5, y: 80, text: '第一行\n第二行', originalText: '第一行\n第二行', fontSize: 14 }),
   ]);
   assert.ok(svg.includes('<ellipse cx="30" cy="35" rx="20" ry="15"'));
-  assert.ok(svg.includes('<text x="5" y="80" font-size="14"'));
+  assert.ok(svg.includes('<text x="5" y="80" text-anchor="start" font-size="14"'));
   assert.ok(svg.includes('font-family="system-ui, -apple-system, sans-serif"'));
   assert.ok(svg.includes('<tspan x="5" dy="0.85em">第一行</tspan>'));
   assert.ok(svg.includes('<tspan x="5" dy="1.25em">第二行</tspan>'));
@@ -374,6 +374,15 @@ test('filterAndRankItems: haystack falls back to name/title/aliases when search 
   const bare = [mkItem({ id: 'z', name: '负载均衡 CLB', title: 'CLB', aliases: ['Load Balancer'], search: '' })];
   assert.deepEqual(filterAndRankItems(bare, { query: 'clb' }).map((i) => i.id), ['z']);
   assert.deepEqual(filterAndRankItems(bare, { query: 'load balancer' }).map((i) => i.id), ['z']);
+});
+
+test('elementsToSvg: textAlign maps to text-anchor and centered/right anchor X', () => {
+  const mk = (align, id) => ({ id, type: 'text', x: 10, y: 20, width: 160, height: 27.5, fontSize: 22, textAlign: align, originalText: '第一行\n第二行', strokeColor: '#111' });
+  const svg = elementsToSvg([mk('center', 'c'), mk('right', 'r'), mk('left', 'l')]);
+  assert.ok(svg.includes('x="90" y="20" text-anchor="middle"'));
+  assert.ok(svg.includes('x="170" y="20" text-anchor="end"'));
+  assert.ok(svg.includes('x="10" y="20" text-anchor="start"'));
+  assert.equal((svg.match(/<tspan /g) || []).length, 6);
 });
 
 test('elementsToSvg: arrow and freedraw render as polyline paths', () => {

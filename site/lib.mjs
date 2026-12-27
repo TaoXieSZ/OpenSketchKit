@@ -218,8 +218,12 @@ export function elementsToSvg(elements, { padding = 16 } = {}) {
       const fontSize = e.fontSize || 16;
       const lineHeight = e.lineHeight || 1.25;
       const lines = String(e.originalText || e.text || '').split('\n');
-      const tspans = lines.map((ln, i) => `<tspan x="${svgNum(x)}" dy="${i === 0 ? '0.85em' : `${svgNum(lineHeight)}em`}">${xmlEscape(ln)}</tspan>`).join('');
-      parts.push(`<text x="${svgNum(x)}" y="${svgNum(y)}" font-size="${svgNum(fontSize)}" fill="${stroke}" stroke="none" font-family="system-ui, -apple-system, sans-serif" opacity="${opacity}">${tspans}</text>`);
+      const align = e.textAlign || 'left';
+      const boxW = e.width ?? 0;
+      const anchorX = align === 'center' ? x + boxW / 2 : align === 'right' ? x + boxW : x;
+      const anchor = align === 'center' ? 'middle' : align === 'right' ? 'end' : 'start';
+      const tspans = lines.map((ln, i) => `<tspan x="${svgNum(anchorX)}" dy="${i === 0 ? '0.85em' : `${svgNum(lineHeight)}em`}">${xmlEscape(ln)}</tspan>`).join('');
+      parts.push(`<text x="${svgNum(anchorX)}" y="${svgNum(y)}" text-anchor="${anchor}" font-size="${svgNum(fontSize)}" fill="${stroke}" stroke="none" font-family="system-ui, -apple-system, sans-serif" opacity="${opacity}">${tspans}</text>`);
     }
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${svgNum(bounds.minX - padding)} ${svgNum(bounds.minY - padding)} ${svgNum(vw)} ${svgNum(vh)}" width="${width}" height="${height}">${parts.join('')}</svg>`;

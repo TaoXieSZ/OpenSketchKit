@@ -334,6 +334,22 @@ class RobustnessTests(unittest.TestCase):
                     with self.assertRaises(RuntimeError):
                         icon_store.load_library('other/pkg.excalidrawlib', cache_dir=str(Path(tmp) / 'empty'))
 
+    def test_variant_only_export_not_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            from unittest import mock
+            idx_path = Path(tmp) / 'index.json'
+            idx_path.write_text(json.dumps(synthetic_index()), encoding='utf-8')
+            lib_path = Path(tmp) / 'mono.excalidrawlib'
+            with mock.patch.object(icon_store, 'get_library_item', return_value={'name': '容器服务', 'elements': sample_elements()}):
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    code = search_icons.main(['--variant', 'mono', '--export-lib', str(lib_path), '--index', str(idx_path)])
+            self.assertEqual(code, 0)
+            out = json.loads(buf.getvalue())
+            self.assertEqual(out['matched'], 1)
+            lib = json.loads(lib_path.read_text(encoding='utf-8'))
+            self.assertEqual(len(lib['libraryItems']), 1)
+
     def test_layout_grid_non_origin_groups(self):
         g1 = sample_elements(prefix='a')
         g2 = sample_elements(prefix='b')

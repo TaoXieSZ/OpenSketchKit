@@ -91,12 +91,23 @@ def check_catalog_sync(files):
         )
 
 
+def check_license_copies():
+    for name in ('LICENSE', 'NOTICE.md'):
+        root_doc = ROOT / name
+        skill_doc = ROOT / 'skills' / 'handdraw-tech-icons' / name
+        assert root_doc.is_file() and skill_doc.is_file(), f'{name} must exist at repo root and in bundled skill dir'
+        assert root_doc.read_bytes() == skill_doc.read_bytes(), (
+            f'skills/handdraw-tech-icons/{name} differs from root {name}; copy root {name} into the skill dir and re-run skills/scripts/package_skill.py'
+        )
+
+
 def main():
     files = git_files()
     check_no_private_files(files)
     libs = check_libraries(files)
     md_count, link_count = check_readme_links(files)
     check_catalog_sync(files)
+    check_license_copies()
     out = {
         'status': 'passed',
         'tracked_files': len(files),

@@ -9,6 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 ASSEMBLE = ROOT / "scripts" / "assemble_site.py"
 sys.path.insert(0, str(ROOT / "scripts"))
+import assemble_site
 import verify_catalog
 
 
@@ -54,6 +55,24 @@ class AssembleSiteGuardsTest(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertFalse(target.exists())
 
+    def test_temp_root_itself_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site_dir = Path(tmp) / "site"
+            write_fake_site(site_dir)
+            temp_root = tempfile.gettempdir()
+            sentinel = Path(temp_root) / "osk-sentinel-do-not-delete.txt"
+            sentinel.write_text("keep me", encoding="utf-8")
+            try:
+                r = self.run_assemble("--site-dir", str(site_dir), "--out", temp_root, "--force")
+                self.assertNotEqual(r.returncode, 0)
+                self.assertTrue(sentinel.is_file())
+                resolved_temp_root = Path(temp_root).resolve()
+                with self.assertRaises(SystemExit):
+                    assemble_site.prepare_out(resolved_temp_root, True)
+                self.assertTrue(sentinel.is_file())
+            finally:
+                sentinel.unlink(missing_ok=True)
+
     def test_happy_path_self_contained_404_and_no_stray_catalog_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             site_dir = Path(tmp) / "fake-site"
@@ -63,6 +82,7 @@ class AssembleSiteGuardsTest(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             summary = json.loads(r.stdout)
             self.assertGreater(summary["files"], 900)
+            self.assertTrue((out_dir / "LICENSE").is_file() and (out_dir / "NOTICE.md").is_file())
             html404 = (out_dir / "404.html").read_text(encoding="utf-8")
             self.assertNotIn('src="./app.js"', html404)
             self.assertIn("home-link", html404)

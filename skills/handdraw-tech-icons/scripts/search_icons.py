@@ -114,7 +114,7 @@ def resolve_entries(args, index):
 
     if args.compose or args.export_lib or args.each:
         terms = split_terms(args.query) if args.query.strip() else []
-        if not terms and (args.collection or args.style or args.category):
+        if not terms and (args.collection or args.style or args.category or args.variant):
             ranked, _ = search_items(index, '', **filters)
             return [e for e, _ in ranked], []
         if terms:
