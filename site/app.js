@@ -199,7 +199,9 @@ function selectedItems() {
 let fallbackReturnFocus = null;
 
 function openCopyFallback(text) {
-  fallbackReturnFocus = document.activeElement;
+  const active = document.activeElement;
+  const activeInsideDetail = !modalBackdrop.hidden && active && detailModal.contains(active);
+  fallbackReturnFocus = active && active !== document.body && activeInsideDetail ? active : null;
   fallbackText.value = text;
   fallbackBackdrop.hidden = false;
   document.body.classList.add('modal-open');
@@ -210,7 +212,17 @@ function openCopyFallback(text) {
 function closeCopyFallback() {
   fallbackBackdrop.hidden = true;
   if (modalBackdrop.hidden) document.body.classList.remove('modal-open');
-  if (fallbackReturnFocus && document.contains(fallbackReturnFocus)) fallbackReturnFocus.focus();
+  const reusable = fallbackReturnFocus
+    && document.contains(fallbackReturnFocus)
+    && !fallbackReturnFocus.disabled
+    && (modalBackdrop.hidden || detailModal.contains(fallbackReturnFocus));
+  if (reusable) {
+    fallbackReturnFocus.focus();
+  } else if (!modalBackdrop.hidden) {
+    const detailBtn = detailModal.querySelector('#m-copy:not([disabled])')
+      || detailModal.querySelector('button:not([disabled])');
+    if (detailBtn) detailBtn.focus();
+  }
   fallbackReturnFocus = null;
 }
 
@@ -774,6 +786,11 @@ function trapTab(e, container) {
   if (focusables.length === 0) return;
   const first = focusables[0];
   const last = focusables[focusables.length - 1];
+  if (!container.contains(document.activeElement)) {
+    e.preventDefault();
+    first.focus();
+    return;
+  }
   if (e.shiftKey && document.activeElement === first) {
     e.preventDefault();
     last.focus();
