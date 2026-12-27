@@ -180,6 +180,21 @@ class ZipPrivacyGuardTest(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 verify_repo.scan_zip_file(p_nested)
 
+    def test_mixed_case_internal_host_rejected_in_files_and_zip(self):
+        from unittest import mock
+        mixed = ("see https://roblox".upper() + ".ATLASsIaN" + ".NET/wiki and " + "GITHUB.RBX" + ".COM/path").encode("utf-8")
+        self.assertTrue(verify_repo.contains_internal_host(mixed))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "note.txt").write_bytes(mixed)
+            with mock.patch.object(verify_repo, "ROOT", root):
+                with self.assertRaises(AssertionError):
+                    verify_repo.check_no_private_files(["note.txt"])
+            p = root / "mixed.zip"
+            self.make_zip(p, [("inside.txt", mixed)])
+            with self.assertRaises(AssertionError):
+                verify_repo.scan_zip_file(p)
+
     def test_zip_budget_limit_rejects_oversized_uncompressed_content(self):
         budget = verify_repo.default_zip_budget()
         budget["max_bytes"] = 16
