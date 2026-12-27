@@ -27,9 +27,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify catalog and assemble static site
+      - name: Run privacy guard, verify catalog and assemble static site
         run: |
+          python3 .github/scripts/verify_repo.py
           python3 scripts/verify_catalog.py
+          python3 tencent-cloud/scripts/package.py --check
           python3 scripts/assemble_site.py
 
       - name: Configure Pages

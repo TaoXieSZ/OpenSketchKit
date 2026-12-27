@@ -42,6 +42,7 @@ def shape(name):
     if name == 'TKE':
         ring=oval(80,80,56,56,math.radians(18),math.radians(342),96)
         ring+=oval(80,80,47,47,math.radians(342),math.radians(18),96)
+        ring.append(ring[0])
         blades=[
             [(78,46),(78,78),(52,78),(52,61),(78,46)],
             [(82,46),(110,61),(110,78),(82,78),(82,46)],

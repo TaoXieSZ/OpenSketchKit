@@ -58,5 +58,8 @@ jobs:
       - name: Gallery pure-function tests
         run: node --test site/lib.test.mjs
 
+      - name: Assembler and catalog guard tests
+        run: python3 .github/scripts/test_tools.py
+
       - name: Assemble static Pages site
         run: python3 scripts/assemble_site.py --out "${{ runner.temp }}/osk-site"

@@ -89,16 +89,21 @@ def main():
 
     out = Path(args.out).expanduser().resolve()
     site_dir = Path(args.site_dir).expanduser().resolve()
+    catalog_src = (ROOT / "catalog").resolve()
 
-    # Never assemble into the frontend or catalog sources (would self-copy/recurse).
-    if out.is_relative_to(site_dir) or out.is_relative_to(ROOT / "catalog"):
-        raise SystemExit(f"refusing to assemble into a source directory: {out}")
+    # Refuse both containment directions so prepare_out can never delete its own sources.
+    if out.is_relative_to(site_dir) or site_dir.is_relative_to(out):
+        raise SystemExit(f"refusing --out overlapping frontend source directory: out={out}, site_dir={site_dir}")
+    if out.is_relative_to(catalog_src) or catalog_src.is_relative_to(out):
+        raise SystemExit(f"refusing --out overlapping catalog source directory: out={out}, catalog={catalog_src}")
+    default_site_out = (ROOT / "_site").resolve()
+    if out != default_site_out and out.is_relative_to(ROOT):
+        raise SystemExit(f"refusing --out inside the repository other than default _site/: {out}")
 
     # Fail fast on missing frontend BEFORE touching the output dir.
     missing = [f for f in REQUIRED_SITE_FILES if not (site_dir / f).is_file()]
     assert not missing, "site frontend files missing: " + ", ".join(str(site_dir / m) for m in missing)
 
-    catalog_src = ROOT / "catalog"
     icons_src = catalog_src / "icons.json"
     assert icons_src.is_file(), f"missing {icons_src}; run scripts/build_catalog.py first"
 

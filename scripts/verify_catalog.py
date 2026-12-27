@@ -41,8 +41,8 @@ def guard_path(rel, kind):
         f"{kind} references private area: {rel}"
 
 
-def check_catalog_tree_purity():
-    catalog_dir = ROOT / "catalog"
+def check_catalog_tree_purity(catalog_dir=None):
+    catalog_dir = Path(catalog_dir) if catalog_dir is not None else ROOT / "catalog"
     for p in catalog_dir.rglob("*"):
         assert not p.is_symlink(), f"symlink not allowed under catalog/: {p}"
         if p.is_file():

@@ -1,0 +1,96 @@
+"""Guard tests for scripts/assemble_site.py and scripts/verify_catalog.py (stdlib only)."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+ASSEMBLE = ROOT / "scripts" / "assemble_site.py"
+sys.path.insert(0, str(ROOT / "scripts"))
+import verify_catalog
+
+
+def write_fake_site(site_dir):
+    site_dir.mkdir(parents=True, exist_ok=True)
+    for name in ("index.html", "styles.css", "app.js", "lib.mjs"):
+        (site_dir / name).write_text(f"// {name}\n", encoding="utf-8")
+
+
+class AssembleSiteGuardsTest(unittest.TestCase):
+    def run_assemble(self, *args):
+        return subprocess.run(
+            [sys.executable, "-B", str(ASSEMBLE), *args],
+            capture_output=True, text=True, timeout=60,
+        )
+
+    def test_output_containing_frontend_refused_and_sources_survive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "out"
+            site_dir = out_dir / "site"
+            write_fake_site(site_dir)
+            r = self.run_assemble("--site-dir", str(site_dir), "--out", str(out_dir), "--force")
+            self.assertNotEqual(r.returncode, 0)
+            self.assertTrue((site_dir / "index.html").is_file(), "frontend source was deleted")
+            self.assertTrue((site_dir / "app.js").is_file(), "frontend source was deleted")
+
+    def test_output_inside_frontend_or_catalog_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site_dir = Path(tmp) / "site"
+            write_fake_site(site_dir)
+            r1 = self.run_assemble("--site-dir", str(site_dir), "--out", str(site_dir / "dist"))
+            self.assertNotEqual(r1.returncode, 0)
+            r2 = self.run_assemble("--out", str(ROOT / "catalog" / "dist-test"))
+            self.assertNotEqual(r2.returncode, 0)
+            self.assertFalse((ROOT / "catalog" / "dist-test").exists())
+
+    def test_output_inside_repo_other_than_default_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site_dir = Path(tmp) / "site"
+            write_fake_site(site_dir)
+            target = ROOT / "tencent-cloud" / "not-a-site-out"
+            r = self.run_assemble("--site-dir", str(site_dir), "--out", str(target))
+            self.assertNotEqual(r.returncode, 0)
+            self.assertFalse(target.exists())
+
+    def test_happy_path_self_contained_404_and_no_stray_catalog_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site_dir = Path(tmp) / "fake-site"
+            write_fake_site(site_dir)
+            out_dir = Path(tmp) / "out"
+            r = self.run_assemble("--site-dir", str(site_dir), "--out", str(out_dir))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            summary = json.loads(r.stdout)
+            self.assertGreater(summary["files"], 900)
+            html404 = (out_dir / "404.html").read_text(encoding="utf-8")
+            self.assertNotIn('src="./app.js"', html404)
+            self.assertIn("home-link", html404)
+            for it in json.loads((out_dir / "catalog" / "icons.json").read_text(encoding="utf-8"))["items"]:
+                self.assertTrue((out_dir / it["preview"]).is_file(), it["preview"])
+                self.assertTrue((out_dir / it["library"]).is_file(), it["library"])
+
+
+class CatalogPurityTest(unittest.TestCase):
+    def test_purity_rejects_stray_files_and_symlinks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cat = Path(tmp)
+            (cat / "icons.json").write_text("{}", encoding="utf-8")
+            (cat / "previews" / "mono").mkdir(parents=True)
+            (cat / "previews" / "mono" / "ok.svg").write_text("<svg/>", encoding="utf-8")
+            verify_catalog.check_catalog_tree_purity(cat)
+
+            (cat / "stray-notes.txt").write_text("unexpected", encoding="utf-8")
+            with self.assertRaises(AssertionError):
+                verify_catalog.check_catalog_tree_purity(cat)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cat = Path(tmp)
+            (cat / "icons.json").write_text("{}", encoding="utf-8")
+            (cat / "link.svg").symlink_to(Path(tmp).parent / "x.svg")
+            with self.assertRaises(AssertionError):
+                verify_catalog.check_catalog_tree_purity(cat)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
