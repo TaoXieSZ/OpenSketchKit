@@ -32,7 +32,7 @@ python3 "<skill-directory>/scripts/search_icons.py" --ids "pencil-v2-tke,pencil-
 - 先用搜索结果确认匹配项，再决定 `--ids` 精确选择还是直接按关键词 `--compose`/`--export-lib`。关键词拿不准时看返回的 `name`、`title`、`aliases` 和 `style`。
 - 画风要分清：腾讯云 455 全量库（`tencent-cloud-all`）是官方轮廓描线排线（蓝/黑白两色）；Pencil V1/V2 是方形边框彩色铅笔排线。同一任务里尽量用 `--collection` 或 `--style` 锁定同一画风；同等匹配度脚本会优先返回更轻量的 V2 图标。
 - `--compose` 与 `--export-lib` 输出 JSON 里的 `unmatched` 列出没找到的词。只对真正缺失的组件走下面的生成流程；不要因为一个词没匹配就把整批已有图标也重画一遍。要求全部命中才生成可加 `--strict`。
-- 元素来源：本机存在仓库（`OPENSKETCHKIT_HOME` 或脚本自动探测）时直接从本地 `.excalidrawlib` 读取；独立安装的 Skill 会从公开 GitHub raw 地址下载对应 `.excalidrawlib` 到本地缓存（可用 `--cache-dir` 指定）。全程只下载公开素材库，**不上传**组件定义、brief 或用户文档；搜索本身完全离线。
+- 元素来源：本机存在仓库（`OPENSKETCHKIT_HOME` 或脚本自动探测）时直接从本地 `.excalidrawlib` 读取；独立安装的 Skill 会从公开 GitHub raw 地址下载对应 `.excalidrawlib` 到本地缓存（可用 `--cache-dir` 指定；默认缓存 24 小时，用环境变量 `OPENSKETCHKIT_CACHE_TTL` 秒数调整或设 0 每次都向服务器校验，加 `--refresh` 本次强制重拉；条目在缓存中找不到时会自动重拉一次再判断，断网时回退已有有效缓存）。全程只下载公开素材库，**不上传**组件定义、brief 或用户文档；搜索本身完全离线。
 - `--compose` 生成的是带分组（每个图标一组 `groupIds`）的网格排布图标底稿，默认把每个图标等比缩放到 `160×160` 外框内以便不同素材集混排（用 `--size` 调整、设 `--size 0` 保持原始尺寸）。用户给出明确拓扑位置时，读取该 `.excalidraw` 后按各图标 `groupIds` 平移整组元素到目标坐标，再补箭头与说明文字；不要逐元素乱挪破坏图标内部结构。
 - 诚实交付：只有脚本退出码为 0 且 `out` 文件确实存在时才报告已生成；脚本报错或网络不可达时如实说明并给出本地 `python3 -m http.server` / 仓库路径方案。
 

@@ -91,6 +91,29 @@ class AssembleSiteGuardsTest(unittest.TestCase):
                 self.assertTrue((out_dir / it["library"]).is_file(), it["library"])
 
 
+class EmptyCustomDirPolicyTest(unittest.TestCase):
+    def test_empty_custom_dir_allowed_and_unmarked_nonempty_protected(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            empty_custom = Path(tmp) / "my-custom-dist"
+            empty_custom.mkdir()
+            with mock.patch.object(assemble_site, "temp_roots", return_value=()):
+                assemble_site.prepare_out(empty_custom.resolve(), False)
+                self.assertTrue(empty_custom.is_dir())
+
+                nonempty_custom = Path(tmp) / "user-data-dir"
+                nonempty_custom.mkdir()
+                keep = nonempty_custom / "important.txt"
+                keep.write_text("keep", encoding="utf-8")
+                with self.assertRaises(SystemExit):
+                    assemble_site.prepare_out(nonempty_custom.resolve(), True)
+                self.assertEqual(keep.read_text(encoding="utf-8"), "keep")
+
+                (nonempty_custom / assemble_site.MARKER).write_text("marker\n", encoding="utf-8")
+                assemble_site.prepare_out(nonempty_custom.resolve(), False)
+                self.assertFalse(keep.exists(), "marker dir should be cleaned on idempotent rebuild")
+
+
 class CatalogPurityTest(unittest.TestCase):
     def test_purity_rejects_stray_files_and_symlinks(self):
         with tempfile.TemporaryDirectory() as tmp:

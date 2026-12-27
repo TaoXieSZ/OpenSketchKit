@@ -238,12 +238,41 @@ async function copyText(text) {
   return false;
 }
 
-async function copyElements(elements, { openExcalidraw = false } = {}) {
-  const payload = buildClipboardPayload(elements);
-  const ok = await copyText(JSON.stringify(payload));
-  if (!ok) return;
-  if (openExcalidraw) window.open('https://excalidraw.com', '_blank', 'noopener');
-  toast(`已复制 ${elements.length} 个原生元素，到 Excalidraw 按 ⌘V / Ctrl+V 粘贴`);
+async function copyElements(elements, { openWindow = null, openRequested = false } = {}) {
+  let navigated = false;
+  const closeUnusedWindow = () => {
+    if (openWindow && !navigated) {
+      try { if (!openWindow.closed) openWindow.close(); } catch { /* ignore */ }
+    }
+  };
+  try {
+    const payload = buildClipboardPayload(elements);
+    const ok = await copyText(JSON.stringify(payload));
+    if (!ok) {
+      closeUnusedWindow();
+      return false;
+    }
+    if (openWindow) {
+      try {
+        openWindow.location.replace('https://excalidraw.com');
+        navigated = true;
+        toast(`已复制 ${elements.length} 个原生元素，到 Excalidraw 按 ⌘V / Ctrl+V 粘贴`);
+      } catch {
+        closeUnusedWindow();
+        toast(`已复制 ${elements.length} 个原生元素；新标签页跳转失败，请手动打开 excalidraw.com 后按 ⌘V / Ctrl+V`, 'error');
+      }
+      return true;
+    }
+    if (openRequested) {
+      toast(`已复制 ${elements.length} 个原生元素；浏览器拦截了新标签页，请手动打开 excalidraw.com 后按 ⌘V / Ctrl+V`, 'error');
+    } else {
+      toast(`已复制 ${elements.length} 个原生元素，到 Excalidraw 按 ⌘V / Ctrl+V 粘贴`);
+    }
+    return true;
+  } catch (err) {
+    closeUnusedWindow();
+    throw err;
+  }
 }
 
 /* ---------- URL state ---------- */
@@ -650,10 +679,23 @@ function openModal(item) {
     const elements = await resolveItemElements(item, { includeLabel: labelCheckbox.checked });
     await copyElements(elements);
   }));
-  $('m-copy-open').addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
-    const elements = await resolveItemElements(item, { includeLabel: labelCheckbox.checked });
-    await copyElements(elements, { openExcalidraw: true });
-  }));
+  $('m-copy-open').addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    if (btn.disabled) return;
+    const win = window.open('about:blank', '_blank');
+    if (win) {
+      try { win.opener = null; } catch { /* ignore */ }
+    }
+    withBusy(btn, async () => {
+      try {
+        const elements = await resolveItemElements(item, { includeLabel: labelCheckbox.checked });
+        await copyElements(elements, { openWindow: win, openRequested: true });
+      } catch (err) {
+        if (win) { try { if (!win.closed) win.close(); } catch { /* ignore */ } }
+        throw err;
+      }
+    });
+  });
   $('m-dl-lib').addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
     const elements = await resolveItemElements(item, { includeLabel: labelCheckbox.checked });
     const file = buildLibraryFile([{ name: item.title, elements }]);

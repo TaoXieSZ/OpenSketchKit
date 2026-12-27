@@ -8,6 +8,8 @@ from pathlib import Path, PurePosixPath
 import random
 import re
 import tempfile
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -80,7 +82,22 @@ def _parse_library(raw, origin):
     return data
 
 
-def load_library(lib_rel, repo_root=None, cache_dir=None, ref=None, timeout=30):
+def _atomic_write_bytes(path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=path.name + '.', suffix='.tmp', dir=str(path.parent))
+    try:
+        with os.fdopen(fd, 'wb') as f:
+            f.write(payload)
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
+def load_library(lib_rel, repo_root=None, cache_dir=None, ref=None, timeout=30, force_refresh=False):
     _validate_rel_path(lib_rel, '.excalidrawlib')
     root = find_repo_root(repo_root)
     if root is not None:
@@ -105,57 +122,101 @@ def load_library(lib_rel, repo_root=None, cache_dir=None, ref=None, timeout=30):
     safe_ref_prefix = re.sub(r'[^A-Za-z0-9._-]', '_', ref_name)[:32]
     ref_dir = f"{safe_ref_prefix}-{hashlib.sha256(ref_name.encode('utf-8')).hexdigest()[:12]}"
     cache_path = base_cache / ref_dir / Path(lib_rel)
+    etag_path = cache_path.with_name(cache_path.name + '.etag')
 
+    cached_data = None
     if cache_path.is_file():
         try:
-            cached_raw = cache_path.read_bytes()
-            return _parse_library(cached_raw, str(cache_path)), str(cache_path)
+            cached_data = _parse_library(cache_path.read_bytes(), str(cache_path))
         except (ValueError, OSError):
-            pass
+            cached_data = None
 
-    req = urllib.request.Request(url, headers={'User-Agent': 'OpenSketchKit-handdraw-tech-icons'})
+    try:
+        ttl = float(os.environ.get('OPENSKETCHKIT_CACHE_TTL', '86400'))
+    except ValueError:
+        ttl = 86400.0
+    if cached_data is not None and not force_refresh and ttl > 0:
+        try:
+            age = max(0.0, time.time() - cache_path.stat().st_mtime)
+        except OSError:
+            age = float('inf')
+        if age < ttl:
+            return cached_data, str(cache_path)
+
+    headers = {'User-Agent': 'OpenSketchKit-handdraw-tech-icons'}
+    if cached_data is not None and etag_path.is_file():
+        try:
+            etag = etag_path.read_text(encoding='utf-8').strip()
+            if etag:
+                headers['If-None-Match'] = etag
+        except OSError:
+            pass
+    req = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             raw = resp.read()
-    except Exception as exc:
+            etag = resp.headers.get('ETag') if getattr(resp, 'headers', None) is not None else None
+        data = _parse_library(raw, url)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 304 and cached_data is not None:
+            try:
+                os.utime(cache_path, None)
+            except OSError:
+                pass
+            return cached_data, str(cache_path)
+        if cached_data is not None:
+            return cached_data, str(cache_path)
         raise RuntimeError(
             f'本地仓库未找到素材库 {lib_rel}，从 GitHub 下载也失败：{exc}。'
             '可设置 OPENSKETCHKIT_HOME=/path/to/OpenSketchKit 指向本地克隆。'
         ) from exc
-    data = _parse_library(raw, url)
+    except Exception as exc:
+        if cached_data is not None:
+            return cached_data, str(cache_path)
+        raise RuntimeError(
+            f'本地仓库未找到素材库 {lib_rel}，从 GitHub 下载也失败：{exc}。'
+            '可设置 OPENSKETCHKIT_HOME=/path/to/OpenSketchKit 指向本地克隆。'
+        ) from exc
+
     try:
-        cache_path.parent.mkdir(parents=True, exist_ok=True)
-        fd, tmp_name = tempfile.mkstemp(prefix=cache_path.name + '.', suffix='.tmp', dir=str(cache_path.parent))
-        try:
-            with os.fdopen(fd, 'wb') as f:
-                f.write(raw)
-            os.replace(tmp_name, cache_path)
-        except BaseException:
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
-            raise
+        _atomic_write_bytes(cache_path, raw)
+        if etag:
+            _atomic_write_bytes(etag_path, etag.encode('utf-8'))
     except OSError:
         pass
     return data, url
 
 
-def get_library_item(entry, repo_root=None, cache_dir=None, lib_cache=None):
-    lib_rel = entry['library']
-    if lib_cache is not None and lib_rel in lib_cache:
-        lib_data = lib_cache[lib_rel]
-    else:
-        lib_data, _ = load_library(lib_rel, repo_root=repo_root, cache_dir=cache_dir)
-        if lib_cache is not None:
-            lib_cache[lib_rel] = lib_data
-    items = lib_data['libraryItems']
+def _find_matching_item(items, entry):
     for it in items:
         if it.get('id') == entry['itemId']:
             return it
     for it in items:
         if it.get('name') == entry.get('title'):
             return it
+    return None
+
+
+def get_library_item(entry, repo_root=None, cache_dir=None, lib_cache=None, force_refresh=False):
+    lib_rel = entry['library']
+    if not force_refresh and lib_cache is not None and lib_rel in lib_cache:
+        lib_data = lib_cache[lib_rel]
+    else:
+        lib_data, _ = load_library(
+            lib_rel, repo_root=repo_root, cache_dir=cache_dir, force_refresh=force_refresh
+        )
+        if lib_cache is not None:
+            lib_cache[lib_rel] = lib_data
+    found = _find_matching_item(lib_data['libraryItems'], entry)
+    if found is None:
+        fresh_lib, _ = load_library(
+            lib_rel, repo_root=repo_root, cache_dir=cache_dir, force_refresh=True
+        )
+        found = _find_matching_item(fresh_lib['libraryItems'], entry)
+        if found is not None and lib_cache is not None:
+            lib_cache[lib_rel] = fresh_lib
+    if found is not None:
+        return found
     raise KeyError(f"素材库 {lib_rel} 中找不到条目 {entry.get('itemId')} ({entry.get('title')})")
 
 

@@ -156,6 +156,7 @@ def main(argv=None):
     parser.add_argument('--strict', action='store_true', help='有任一查询词未匹配时不写文件并以退出码 2 结束')
     parser.add_argument('--repo-root', default=None, help='本地 OpenSketchKit 仓库根目录（也可用环境变量 OPENSKETCHKIT_HOME）')
     parser.add_argument('--cache-dir', default=None, help='远程素材库缓存目录（仅在本地仓库不可用时使用）')
+    parser.add_argument('--refresh', action='store_true', help='强制重新拉取远程素材库，跳过本地磁盘缓存（可用 OPENSKETCHKIT_CACHE_TTL 秒数调整默认 24 小时 TTL）')
     parser.add_argument('--index', default=None, help='自定义图标索引 JSON 路径')
     parser.add_argument('--text', action='store_true', help='以纯文本而非 JSON 输出搜索结果')
     args = parser.parse_args(argv)
@@ -186,7 +187,8 @@ def main(argv=None):
         try:
             for entry in entries:
                 it = icon_store.get_library_item(
-                    entry, repo_root=args.repo_root, cache_dir=args.cache_dir, lib_cache=lib_cache
+                    entry, repo_root=args.repo_root, cache_dir=args.cache_dir,
+                    lib_cache=lib_cache, force_refresh=args.refresh,
                 )
                 loaded.append((entry, it))
         except Exception as exc:

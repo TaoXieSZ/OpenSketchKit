@@ -334,6 +334,62 @@ class RobustnessTests(unittest.TestCase):
                     with self.assertRaises(RuntimeError):
                         icon_store.load_library('other/pkg.excalidrawlib', cache_dir=str(Path(tmp) / 'empty'))
 
+    def test_cache_ttl_etag_304_and_offline_fallback(self):
+        import urllib.error
+        from unittest import mock
+        fake_lib = {
+            'type': 'excalidrawlib', 'version': 2,
+            'libraryItems': [{'id': 'x1', 'name': 'X', 'elements': sample_elements()}],
+        }
+        raw_bytes = json.dumps(fake_lib).encode('utf-8')
+
+        class FakeResp:
+            headers = {'ETag': '"etag-v1"'}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return raw_bytes
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(icon_store, 'find_repo_root', return_value=None):
+                with mock.patch.dict(os.environ, {'OPENSKETCHKIT_CACHE_TTL': '0'}):
+                    with mock.patch.object(icon_store.urllib.request, 'urlopen', return_value=FakeResp()) as m200:
+                        icon_store.load_library('pkg/lib.excalidrawlib', cache_dir=tmp)
+                        self.assertEqual(m200.call_count, 1)
+
+                    def raise_304(req, timeout=None):
+                        self.assertIn('If-None-Match', req.headers)
+                        raise urllib.error.HTTPError(req.full_url, 304, 'Not Modified', hdrs=None, fp=None)
+
+                    with mock.patch.object(icon_store.urllib.request, 'urlopen', side_effect=raise_304):
+                        d304, _ = icon_store.load_library('pkg/lib.excalidrawlib', cache_dir=tmp)
+                        self.assertEqual(d304, fake_lib)
+
+                    with mock.patch.object(icon_store.urllib.request, 'urlopen', side_effect=OSError('offline')):
+                        doff, _ = icon_store.load_library('pkg/lib.excalidrawlib', cache_dir=tmp)
+                        self.assertEqual(doff, fake_lib)
+
+    def test_get_library_item_refreshes_stale_cache_on_miss(self):
+        from unittest import mock
+        old_lib = {'type': 'excalidrawlib', 'version': 2, 'libraryItems': [{'id': 'old', 'name': 'Old', 'elements': sample_elements()}]}
+        new_lib = {'type': 'excalidrawlib', 'version': 2, 'libraryItems': [{'id': 'new-item', 'name': 'New', 'elements': sample_elements()}]}
+        entry = {'library': 'pkg/lib.excalidrawlib', 'itemId': 'new-item', 'title': 'New'}
+        calls = []
+
+        def fake_load(rel, repo_root=None, cache_dir=None, force_refresh=False):
+            calls.append(force_refresh)
+            return (new_lib if force_refresh else old_lib), 'mock'
+
+        with mock.patch.object(icon_store, 'load_library', side_effect=fake_load):
+            got = icon_store.get_library_item(entry)
+            self.assertEqual(got['id'], 'new-item')
+            self.assertEqual(calls, [False, True])
+
     def test_variant_only_export_not_empty(self):
         with tempfile.TemporaryDirectory() as tmp:
             from unittest import mock

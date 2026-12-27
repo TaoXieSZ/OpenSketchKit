@@ -53,18 +53,18 @@ def prepare_out(out, force):
     if out.exists():
         if not out.is_dir():
             raise SystemExit(f"--out is not a directory: {out}")
-        if not (is_temp(out) or out.name == "_site"):
-            raise SystemExit(
-                f"refusing to use existing non-temp, non-_site directory: {out}\n"
-                "Pass a temp dir, a '_site' dir, a non-existent dir, or an empty dir."
-            )
         entries = list(out.iterdir())
         if entries:
             has_marker = (out / MARKER).exists()
+            if not (is_temp(out) or out.name == "_site" or has_marker):
+                raise SystemExit(
+                    f"refusing non-empty custom directory without {MARKER} marker: {out}\n"
+                    "Pass an empty directory, a temp/'_site' dir, or a directory previously assembled by this tool."
+                )
             if not (has_marker or force):
                 raise SystemExit(
                     f"--out is not empty and has no {MARKER} marker: {out}\n"
-                    "Pass an empty directory or add --force to overwrite it."
+                    "Pass an empty directory or add --force to overwrite a temp/'_site' directory."
                 )
             for e in entries:
                 if e.is_dir() and not e.is_symlink():
@@ -84,7 +84,7 @@ def main():
     ap = argparse.ArgumentParser(description="Assemble the OpenSketchKit static site.")
     ap.add_argument("--out", default=str(ROOT / "_site"), help="output directory (default: _site/)")
     ap.add_argument("--site-dir", default=str(ROOT / "site"), help="frontend source dir (default: site/)")
-    ap.add_argument("--force", action="store_true", help="overwrite a non-empty output dir")
+    ap.add_argument("--force", action="store_true", help="overwrite a non-empty temp or _site output dir (unmarked custom dirs stay protected)")
     args = ap.parse_args()
 
     out = Path(args.out).expanduser().resolve()
