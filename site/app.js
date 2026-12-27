@@ -94,8 +94,11 @@ function friendlyError(err) {
   return (err && err.message ? err.message : '操作失败') + fileProtocolHint();
 }
 
+let lastBusyTrigger = null;
+
 async function withBusy(btn, fn) {
   if (!btn || btn.disabled) return;
+  lastBusyTrigger = btn;
   const prevText = btn.textContent;
   btn.disabled = true;
   btn.setAttribute('aria-busy', 'true');
@@ -200,8 +203,16 @@ let fallbackReturnFocus = null;
 
 function openCopyFallback(text) {
   const active = document.activeElement;
-  const activeInsideDetail = !modalBackdrop.hidden && active && detailModal.contains(active);
-  fallbackReturnFocus = active && active !== document.body && activeInsideDetail ? active : null;
+  const validActive = active && active !== document.body && document.contains(active) ? active : null;
+  if (!modalBackdrop.hidden) {
+    const inDetail = (el) => el && detailModal.contains(el) ? el : null;
+    fallbackReturnFocus = inDetail(validActive) || inDetail(lastBusyTrigger)
+      || detailModal.querySelector('#m-copy:not([disabled])')
+      || detailModal.querySelector('button:not([disabled])')
+      || null;
+  } else {
+    fallbackReturnFocus = validActive || lastBusyTrigger || null;
+  }
   fallbackText.value = text;
   fallbackBackdrop.hidden = false;
   document.body.classList.add('modal-open');
@@ -212,16 +223,16 @@ function openCopyFallback(text) {
 function closeCopyFallback() {
   fallbackBackdrop.hidden = true;
   if (modalBackdrop.hidden) document.body.classList.remove('modal-open');
-  const reusable = fallbackReturnFocus
-    && document.contains(fallbackReturnFocus)
-    && !fallbackReturnFocus.disabled
-    && (modalBackdrop.hidden || detailModal.contains(fallbackReturnFocus));
-  if (reusable) {
+  const usable = (el) => el && document.contains(el) && !el.disabled
+    && (modalBackdrop.hidden || detailModal.contains(el));
+  if (usable(fallbackReturnFocus)) {
     fallbackReturnFocus.focus();
   } else if (!modalBackdrop.hidden) {
     const detailBtn = detailModal.querySelector('#m-copy:not([disabled])')
       || detailModal.querySelector('button:not([disabled])');
     if (detailBtn) detailBtn.focus();
+  } else if (usable(lastBusyTrigger)) {
+    lastBusyTrigger.focus();
   }
   fallbackReturnFocus = null;
 }

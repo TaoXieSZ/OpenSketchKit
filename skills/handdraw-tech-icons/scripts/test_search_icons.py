@@ -397,17 +397,68 @@ class RobustnessTests(unittest.TestCase):
                         icon_store.load_library('pkg/lib.excalidrawlib', cache_dir=tmp)
                         self.assertEqual(m200.call_count, 1)
 
+                    saw_304 = []
+
                     def raise_304(req, timeout=None):
-                        self.assertIn('If-None-Match', req.headers)
+                        inm = [v for k, v in req.headers.items() if k.lower() == 'if-none-match']
+                        self.assertEqual(inm, ['"etag-v1"'])
+                        saw_304.append(1)
                         raise urllib.error.HTTPError(req.full_url, 304, 'Not Modified', hdrs=None, fp=None)
 
                     with mock.patch.object(icon_store.urllib.request, 'urlopen', side_effect=raise_304):
                         d304, _ = icon_store.load_library('pkg/lib.excalidrawlib', cache_dir=tmp)
                         self.assertEqual(d304, fake_lib)
+                        self.assertEqual(saw_304, [1])
 
                     with mock.patch.object(icon_store.urllib.request, 'urlopen', side_effect=OSError('offline')):
                         doff, _ = icon_store.load_library('pkg/lib.excalidrawlib', cache_dir=tmp)
                         self.assertEqual(doff, fake_lib)
+
+    def test_mismatched_cache_meta_digest_forces_unconditional_get(self):
+        import urllib.error
+        from unittest import mock
+        lib_v1 = {'type': 'excalidrawlib', 'version': 2, 'libraryItems': [{'id': 'v1-item', 'name': 'V1', 'elements': sample_elements()}]}
+        lib_v2 = {'type': 'excalidrawlib', 'version': 2, 'libraryItems': [{'id': 'v2-item', 'name': 'V2', 'elements': sample_elements()}]}
+        raw_v1 = json.dumps(lib_v1).encode('utf-8')
+        raw_v2 = json.dumps(lib_v2).encode('utf-8')
+
+        class Resp:
+            headers = {'ETag': '"etag-v2"'}
+
+            def __init__(self, payload):
+                self._payload = payload
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return self._payload
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(icon_store, 'find_repo_root', return_value=None):
+                with mock.patch.object(icon_store.urllib.request, 'urlopen', return_value=Resp(raw_v1)):
+                    icon_store.load_library('pkg/lib.excalidrawlib', cache_dir=tmp)
+                cache_file = next(Path(tmp).rglob('*.excalidrawlib'))
+
+                # Simulate interleaved writer overwriting content without updating meta (old ETag pairing)
+                cache_file.write_bytes(raw_v2)
+
+                def fake_server(req, timeout=None):
+                    # Server would reply 304 to old ETag, and full 200 only when no If-None-Match is sent
+                    if any(k.lower() == 'if-none-match' for k in req.headers):
+                        raise urllib.error.HTTPError(req.full_url, 304, 'Not Modified', hdrs=None, fp=None)
+                    return Resp(raw_v2)
+
+                with mock.patch.dict(os.environ, {'OPENSKETCHKIT_CACHE_TTL': '0'}):
+                    with mock.patch.object(icon_store.urllib.request, 'urlopen', side_effect=fake_server):
+                        got, _ = icon_store.load_library('pkg/lib.excalidrawlib', cache_dir=tmp, force_refresh=True)
+                        self.assertEqual(got, lib_v2)
+                        cache_file.write_bytes(json.dumps(lib_v1).encode('utf-8'))
+                        got2, _ = icon_store.load_library('pkg/lib.excalidrawlib', cache_dir=tmp)
+                        self.assertEqual(got2, lib_v2, 'digest mismatch must skip If-None-Match and fetch full content')
 
     def test_force_refresh_reuses_batch_memory_cache(self):
         from unittest import mock

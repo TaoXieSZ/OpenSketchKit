@@ -122,14 +122,28 @@ def load_library(lib_rel, repo_root=None, cache_dir=None, ref=None, timeout=30, 
     safe_ref_prefix = re.sub(r'[^A-Za-z0-9._-]', '_', ref_name)[:32]
     ref_dir = f"{safe_ref_prefix}-{hashlib.sha256(ref_name.encode('utf-8')).hexdigest()[:12]}"
     cache_path = base_cache / ref_dir / Path(lib_rel)
-    etag_path = cache_path.with_name(cache_path.name + '.etag')
+    meta_path = cache_path.with_name(cache_path.name + '.meta.json')
 
     cached_data = None
+    cached_etag = None
     if cache_path.is_file():
         try:
-            cached_data = _parse_library(cache_path.read_bytes(), str(cache_path))
+            cached_raw = cache_path.read_bytes()
+            parsed = _parse_library(cached_raw, str(cache_path))
+            meta = {}
+            if meta_path.is_file():
+                try:
+                    meta = json.loads(meta_path.read_text(encoding='utf-8'))
+                except (ValueError, OSError):
+                    meta = {}
+            if isinstance(meta, dict) and meta.get('sha256'):
+                if meta['sha256'] != hashlib.sha256(cached_raw).hexdigest():
+                    raise ValueError('cache content does not match stored meta digest')
+                cached_etag = meta.get('etag') or None
+            cached_data = parsed
         except (ValueError, OSError):
             cached_data = None
+            cached_etag = None
 
     try:
         ttl = float(os.environ.get('OPENSKETCHKIT_CACHE_TTL', '86400'))
@@ -144,13 +158,8 @@ def load_library(lib_rel, repo_root=None, cache_dir=None, ref=None, timeout=30, 
             return cached_data, str(cache_path)
 
     headers = {'User-Agent': 'OpenSketchKit-handdraw-tech-icons'}
-    if cached_data is not None and etag_path.is_file():
-        try:
-            etag = etag_path.read_text(encoding='utf-8').strip()
-            if etag:
-                headers['If-None-Match'] = etag
-        except OSError:
-            pass
+    if cached_data is not None and not force_refresh and cached_etag:
+        headers['If-None-Match'] = cached_etag
     req = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -158,16 +167,16 @@ def load_library(lib_rel, repo_root=None, cache_dir=None, ref=None, timeout=30, 
             etag = resp.headers.get('ETag') if getattr(resp, 'headers', None) is not None else None
         data = _parse_library(raw, url)
     except urllib.error.HTTPError as exc:
-        if exc.code == 304 and cached_data is not None:
+        if exc.code == 304 and cached_data is not None and not force_refresh:
             try:
                 os.utime(cache_path, None)
             except OSError:
                 pass
             return cached_data, str(cache_path)
-        if cached_data is not None:
+        if exc.code != 304 and cached_data is not None:
             return cached_data, str(cache_path)
         raise RuntimeError(
-            f'本地仓库未找到素材库 {lib_rel}，从 GitHub 下载也失败：{exc}。'
+            f'本地仓库未找到素材库 {lib_rel}，从 GitHub 下载失败（HTTP {exc.code}）。'
             '可设置 OPENSKETCHKIT_HOME=/path/to/OpenSketchKit 指向本地克隆。'
         ) from exc
     except Exception as exc:
@@ -179,9 +188,12 @@ def load_library(lib_rel, repo_root=None, cache_dir=None, ref=None, timeout=30, 
         ) from exc
 
     try:
+        meta_raw = json.dumps({
+            'etag': etag or '',
+            'sha256': hashlib.sha256(raw).hexdigest(),
+        }).encode('utf-8')
         _atomic_write_bytes(cache_path, raw)
-        if etag:
-            _atomic_write_bytes(etag_path, etag.encode('utf-8'))
+        _atomic_write_bytes(meta_path, meta_raw)
     except OSError:
         pass
     return data, url
