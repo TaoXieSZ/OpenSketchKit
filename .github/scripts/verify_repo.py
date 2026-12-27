@@ -87,6 +87,20 @@ def contains_internal_host(data):
     return any(marker in lowered for marker in INTERNAL_HOST_MARKERS)
 
 
+def file_has_internal_host(path, chunk_bytes=ZIP_CHUNK_BYTES):
+    carry = b''
+    with open(path, 'rb') as stream:
+        while True:
+            chunk = stream.read(chunk_bytes)
+            if not chunk:
+                break
+            scan_buf = carry + chunk
+            if contains_internal_host(scan_buf):
+                return True
+            carry = scan_buf[-64:]
+    return False
+
+
 def scan_zip_file(zip_path):
     budget = default_zip_budget()
     try:
@@ -107,10 +121,9 @@ def check_no_private_files(files):
         if f.lower().endswith('.zip'):
             scan_zip_file(p)
             continue
-        if f.lower().endswith(('.png', '.jpg', '.jpeg')) or p.stat().st_size > 80 * 1024 * 1024:
+        if f.lower().endswith(('.png', '.jpg', '.jpeg')):
             continue
-        raw = p.read_bytes()
-        assert not contains_internal_host(raw), f'Internal host reference found in public file: {f}'
+        assert not file_has_internal_host(p), f'Internal host reference found in public file: {f}'
 
 
 def check_libraries(files):

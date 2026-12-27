@@ -180,6 +180,17 @@ class ZipPrivacyGuardTest(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 verify_repo.scan_zip_file(p_nested)
 
+    def test_large_file_chunk_scan_catches_boundary_spanning_marker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            marker = verify_repo.INTERNAL_HOST_MARKERS[0]
+            data = b'A' * 60 + marker + b'B' * 60
+            p = root / "large.bin"
+            p.write_bytes(data)
+            self.assertTrue(verify_repo.file_has_internal_host(p, chunk_bytes=64))
+            p.write_bytes(b'clean content only')
+            self.assertFalse(verify_repo.file_has_internal_host(p, chunk_bytes=16))
+
     def test_mixed_case_internal_host_rejected_in_files_and_zip(self):
         from unittest import mock
         mixed = ("see https://roblox".upper() + ".ATLASsIaN" + ".NET/wiki and " + "GITHUB.RBX" + ".COM/path").encode("utf-8")
