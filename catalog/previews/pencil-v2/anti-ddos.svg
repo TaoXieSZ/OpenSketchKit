@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#aa5b5f" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,84.914 13,75.368" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,84.576 16,77.07" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,84.994 19,74.022" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,85.332 22,77.603" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,84.764 25,76.441" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,85.339 28,75.968" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="50,31 66,36 64,54 59,63 50,69 41,63 36,54 34,36 50,31" fill="none" stroke="#aa5b5f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="24,20 29,28" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="23.456,25.707 29,28 29.369,22.012" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="50,20 50,28" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="46.514,23.117 50,28 53.486,23.117" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="76,20 71,28" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="70.632,22.011 71,28 76.545,25.706" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">Anti-DDoS</text>
+</svg>

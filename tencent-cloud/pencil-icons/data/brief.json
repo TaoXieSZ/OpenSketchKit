@@ -1,0 +1,27 @@
+{
+  "component": "TKE",
+  "responsibility": "腾讯云容器服务 TKE 提供 Kubernetes 容器编排与集群管理能力。",
+  "semantics": [
+    "TKE 产品标识",
+    "Kubernetes 容器服务"
+  ],
+  "glyphs": [
+    "一个白底正方形外框，内部带轻微铅笔排线。",
+    "中央使用 TKE 的环形标志：近乎闭合的外圆环包围四个对称的几何叶片。",
+    "图形下方居中书写 TKE 缩写。"
+  ],
+  "secondary": "",
+  "must_preserve": [
+    "中央是 TKE 的圆环与四叶片标志，不是 EKS 的六边形和 K",
+    "下方标签为 TKE",
+    "保持参考图的方形边框、黑色铅笔复描和轻量手绘感"
+  ],
+  "forbidden": [
+    "EKS 六边形标志",
+    "字母 K 作为中央主体",
+    "AWS 标识",
+    "船舶、人物或复杂集群架构"
+  ],
+  "accent": "很浅的蓝灰色",
+  "label": "TKE"
+}

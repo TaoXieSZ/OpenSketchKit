@@ -1,6 +1,6 @@
 # 原生素材与导入
 
-仅在用户需要可编辑 Excalidraw 输出时读取。
+仅在用户需要可编辑 Excalidraw 输出时读取。若所需组件已在 OpenSketchKit 索引中，先用 `scripts/search_icons.py` 直接复用已有原生元素（见 `SKILL.md`「先查已有原生图标」），不必重绘；以下流程用于库里没有的新图标重绘。
 
 1. 以已认可小样为基准，用 Excalidraw 原生线条、形状和文本重绘。排线、白色主体遮罩和轮廓分层；一个 icon 归为一组。字形和纸张颗粒可能有差异，要明确说明。
 2. 导出 `.excalidraw` 和 `.excalidrawlib`。v2 库包含 `type: excalidrawlib`、`version: 2`、`libraryItems`；条目包含独立 ID、name、status、created 和 elements。实际格式以当前 Excalidraw schema 为准，不靠改文件后缀转换图片。

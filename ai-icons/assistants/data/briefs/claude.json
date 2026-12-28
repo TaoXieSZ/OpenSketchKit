@@ -1,0 +1,11 @@
+{
+  "component": "Claude",
+  "responsibility": "以 Claude 多瓣放射花形标志绘制手绘图标。",
+  "semantics": ["放射花形", "旋转花瓣", "中心汇聚"],
+  "glyphs": ["使用固定来源的 Claude 单色 SVG 轮廓。", "保留所有放射瓣片和中央汇聚点。", "白色主体配黑色复描。"],
+  "secondary": "无",
+  "must_preserve": ["保留原标志瓣片数量与比例", "不改成太阳或齿轮"],
+  "forbidden": ["人物", "额外文字", "笑脸", "三维金属"],
+  "accent": "很浅的陶土橙色",
+  "label": "CLAUDE"
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#387c71" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,85.296 13,76.15" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,84.698 16,76.092" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,85.43 19,77.094" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,84.915 22,77.677" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,84.78 25,75.439" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,84.604 28,73.682" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="21" y="22" width="58" height="53" stroke="#387c71" stroke-width="1.8" fill="none"/>
+<rect x="28" y="31" width="14" height="13" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<rect x="54" y="46" width="14" height="13" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<polyline points="42,37 51,37 51,52 54,52" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="49" cy="67" rx="3" ry="3" stroke="#387c71" stroke-width="1.7" fill="#fffefa"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">VPC</text>
+</svg>

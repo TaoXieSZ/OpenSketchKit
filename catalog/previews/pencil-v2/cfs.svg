@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#a57539" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,85.001 13,76.541" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,84.935 16,77.901" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,85.093 19,76.345" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,84.91 22,74.046" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,84.638 25,76.866" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,84.972 28,75.572" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="23,34 23,25 43,25 50,32 75,32 75,68 23,68 23,34 75,34" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="34,46 63,46" fill="none" stroke="#a57539" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="34,54 63,54" fill="none" stroke="#a57539" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="34,61 55,61" fill="none" stroke="#a57539" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">CFS</text>
+</svg>

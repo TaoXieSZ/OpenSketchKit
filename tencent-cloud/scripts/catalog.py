@@ -616,7 +616,15 @@ def _append_unique(items: list[str], candidate: str, seen: set[str]) -> None:
         seen.add(candidate)
 
 
+SLUG_OVERRIDES = {
+    "容器服务": "tke-container-service",
+    "容器服务-1": "tke-container-service-variant",
+}
+
+
 def _slugify(name: str, key: str) -> str:
+    if name in SLUG_OVERRIDES:
+        return SLUG_OVERRIDES[name]
     ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
     ascii_name = ascii_name.lower().replace("&", " and ")
     ascii_name = re.sub(r"[^a-z0-9]+", "-", ascii_name).strip("-")

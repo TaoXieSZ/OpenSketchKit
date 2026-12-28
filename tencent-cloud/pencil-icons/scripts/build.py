@@ -1,4 +1,4 @@
-"""Rebuild four editable icons from the approved pencil-style study (stdlib only)."""
+"""Rebuild five editable icons from the approved pencil-style study (stdlib only)."""
 import copy
 import hashlib
 import json
@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INK = '#292a28'
-COLORS = {'CVM': '#e99a59', 'CLB': '#df819e', 'DNS': '#a38bd5', 'COS': '#8ba87c'}
+COLORS = {'CVM': '#e99a59', 'CLB': '#df819e', 'DNS': '#a38bd5', 'COS': '#8ba87c', 'TKE': '#a8b5c4'}
 
 
 def oval(cx, cy, rx, ry, start=0, end=2 * math.pi, count=48):
@@ -39,6 +39,23 @@ def shape(name):
         return [oval(80,81,56,56)], [oval(80,81,24,56), [(24,81),(136,81)],
             [(80,25),(80,137)], oval(80,29,68,30,.25*math.pi,.75*math.pi,24),
             oval(80,133,68,30,1.25*math.pi,1.75*math.pi,24)]
+    if name == 'TKE':
+        ring=oval(80,80,56,56,math.radians(18),math.radians(342),96)
+        ring+=oval(80,80,47,47,math.radians(342),math.radians(18),96)
+        ring.append(ring[0])
+        blades=[
+            [(78,46),(78,78),(52,78),(52,61),(78,46)],
+            [(82,46),(110,61),(110,78),(82,78),(82,46)],
+            [(52,82),(78,82),(78,116),(52,98),(52,82)],
+            [(82,82),(110,82),(110,98),(82,116),(82,82)],
+        ]
+        holes=[
+            [(72,60),(72,72),(59,72),(59,67),(72,60)],
+            [(88,60),(102,67),(102,72),(88,72),(88,60)],
+            [(59,88),(72,88),(72,103),(59,95),(59,88)],
+            [(88,88),(102,88),(102,95),(88,103),(88,88)],
+        ]
+        return [ring,*blades,*holes],[]
     return [[(29,44),(40,132)] + oval(80,132,40,10,math.pi,0,24) + [(132,44)]
              + oval(80.5,44,51.5,13,0,-math.pi,24)], [
         oval(80.5,44,51.5,13), oval(51,72,4.1,5,count=24),
@@ -119,6 +136,8 @@ def icon(name):
     silhouettes,details=shape(name)
     elements=[line(box(0,0,160,160),group+'-paper',group,'transparent',0,fill='#ffffff')]
     elements+=hatch(group,COLORS[name])
+    if name == 'TKE':
+        elements.append(line(oval(80,80,47,47,count=72),group+'-mask-field',group,'transparent',0,fill='#ffffff'))
     for i,p in enumerate(silhouettes):
         elements.append(line(p,f'{group}-mask-{i}',group,'transparent',0,fill='#ffffff'))
     for i,p in enumerate(silhouettes+details):
@@ -161,17 +180,17 @@ def main():
         dump(ROOT/'output'/f'{name}.excalidraw',scene(item['elements']))
         (ROOT/'assets'/f'{name}.svg').write_text(svg(item['elements']))
         for e in copy.deepcopy(item['elements']):
-            e['x']+=(i%2)*230
-            e['y']+=(i//2)*245
+            e['x']+=(i%3)*230
+            e['y']+=(i//3)*245
             sheet.append(e)
     dump(ROOT/'output'/'pencil.excalidrawlib',dict(type='excalidrawlib',version=2,
          source='https://excalidraw.com',libraryItems=items))
     dump(ROOT/'output'/'icon-sheet.excalidraw',scene(sheet))
     cards=''.join(f'<a href="{name}.excalidraw"><img src="../assets/{name}.svg" alt="{name}"></a>' for name in COLORS)
-    (ROOT/'output'/'index.html').write_text('''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pencil infrastructure icons</title><style>*{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#292a28;font:16px/1.6 system-ui}main{max-width:950px;margin:auto;padding:35px 25px}h1{font-size:30px;margin:6px 0}p{color:#72756e}nav{display:flex;gap:22px;flex-wrap:wrap}a{color:#42664a}.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:35px;margin:35px 0;padding:30px;background:white}.icons img{width:100%}details{border-top:1px solid #d9dcd5;padding-top:15px}details img{width:100%;max-width:640px;display:block;margin:25px auto}@media(max-width:650px){.icons{grid-template-columns:repeat(2,1fr);gap:20px}}</style><main><small>CVM / CLB / DNS / COS</small><h1>Pencil infrastructure icons</h1><p>Square frames, colored pencil hatching, simple ink contours. Ungroup to edit individual strokes.</p><nav><a href="pencil.excalidrawlib" download>Download library</a><a href="icon-sheet.excalidraw" download>Download editable sheet</a></nav><div class="icons">'''+cards+'''</div><p>Editable vector adaptation of the approved sketch. Paper grain is simplified; lettering uses Excalidraw's handwriting font.</p><details><summary>Approved style reference</summary><img src="../assets/approved-reference.png" alt="Approved pencil sketch reference"></details></main></html>''')
+    (ROOT/'output'/'index.html').write_text('''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pencil infrastructure icons</title><style>*{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#292a28;font:16px/1.6 system-ui}main{max-width:1100px;margin:auto;padding:35px 25px}h1{font-size:30px;margin:6px 0}p{color:#72756e}nav{display:flex;gap:22px;flex-wrap:wrap}a{color:#42664a}.icons{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;margin:35px 0;padding:30px;background:white}.icons img{width:100%}details{border-top:1px solid #d9dcd5;padding-top:15px}details img{width:100%;max-width:640px;display:block;margin:25px auto}@media(max-width:650px){.icons{grid-template-columns:repeat(2,1fr);gap:20px}}</style><main><small>CVM / CLB / DNS / COS / TKE</small><h1>Pencil infrastructure icons</h1><p>Square frames, colored pencil hatching, simple ink contours. Ungroup to edit individual strokes.</p><nav><a href="pencil.excalidrawlib" download>Download library</a><a href="icon-sheet.excalidraw" download>Download editable sheet</a></nav><div class="icons">'''+cards+'''</div><p>Editable vector adaptation of the approved sketch. Paper grain is simplified; lettering uses Excalidraw's handwriting font.</p><details><summary>Approved style reference</summary><img src="../assets/approved-reference.png" alt="Approved pencil sketch reference"></details></main></html>''')
     ids=[e['id'] for e in sheet]
     assert len(ids)==len(set(ids))
-    assert len(items)==4 and all(e['type'] in ('line','text') for e in sheet)
+    assert len(items)==len(COLORS) and all(e['type'] in ('line','text') for e in sheet)
     assert all(math.isfinite(e[k]) for e in sheet for k in ('x','y','width','height'))
     assert all(e['width']>=0 and e['height']>=0 for e in sheet)
     assert all(e['fontFamily']==5 for e in sheet if e['type']=='text')
@@ -184,7 +203,7 @@ def main():
     links=re.findall(r'(?:href|src)="([^"]+)"',page)
     assert all((ROOT/'output'/link).exists() for link in links)
     assert not re.search(r'[\u4e00-\u9fff]',page)
-    report=dict(items=4,elements={item['name']:len(item['elements']) for item in items},
+    report=dict(items=len(items),elements={item['name']:len(item['elements']) for item in items},
                 previewLinks=len(links),embeddedImages=0,uniqueIds=True,finiteGeometry=True,
                 squareBase=True,grouping=True,englishOnly=True)
     dump(ROOT/'data'/'validation.json',report)

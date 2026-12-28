@@ -1,0 +1,11 @@
+{
+  "component": "Google Gemini",
+  "responsibility": "以 Gemini 四角星形标志绘制手绘图标。",
+  "semantics": ["四角星", "弧形瓣片", "中心汇聚"],
+  "glyphs": ["使用固定来源的 Gemini 单色 SVG 轮廓。", "保留四向星形与柔和曲线。", "白色主体配黑色复描。"],
+  "secondary": "无",
+  "must_preserve": ["四角方向和中心汇聚不变", "不增加额外星星"],
+  "forbidden": ["星座背景", "额外文字", "人物", "三维金属"],
+  "accent": "很浅的紫蓝色",
+  "label": "GEMINI"
+}

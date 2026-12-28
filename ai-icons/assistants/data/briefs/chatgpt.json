@@ -1,0 +1,11 @@
+{
+  "component": "ChatGPT",
+  "responsibility": "以 OpenAI 六段交织结形标志绘制 ChatGPT 手绘图标。",
+  "semantics": ["六段交织", "中心六边形", "旋转对称"],
+  "glyphs": ["使用固定来源的 OpenAI 单色 SVG 轮廓。", "保留六段交织结构和中心六边形留白。", "白色主体配黑色复描。"],
+  "secondary": "无",
+  "must_preserve": ["保持原标志拓扑和六个方向", "不增加字母"],
+  "forbidden": ["机器人脸", "对话气泡", "额外文字", "三维金属"],
+  "accent": "很浅的青灰色",
+  "label": "CHATGPT"
+}

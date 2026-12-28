@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 (async () => {
   const browser = await chromium.launch({ headless: true, channel: 'chrome' });
   try {
-    const page = await browser.newPage({ viewport: { width: 1100, height: 1000 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width: 1100, height: 1000 }, deviceScaleFactor: 2 });
     const scene = JSON.parse(fs.readFileSync(path.join(root, 'output/icon-sheet.excalidraw'), 'utf8'));
     await page.addInitScript((data) => {
       localStorage.setItem('excalidraw', JSON.stringify(data.elements));
@@ -19,10 +19,11 @@ const root = path.resolve(__dirname, '..');
     await page.keyboard.press('Shift+1');
     await page.waitForTimeout(1500);
     await page.screenshot({ path: path.join(root, 'assets/native-sheet.png') });
+    await page.screenshot({ path: path.join(root, 'assets/TKE.png'), clip: { x: 460, y: 545, width: 180, height: 210 } });
     const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('excalidraw')));
     if (restored.length !== scene.elements.length) throw new Error('Element count changed during load');
-    // Select a visible server stroke to exercise native grouped selection.
-    await page.mouse.click(410, 396);
+    // Select the TKE symbol to exercise native grouped selection.
+    await page.mouse.click(550, 635);
     await page.waitForTimeout(400);
     const text = await page.locator('body').innerText();
     if (!text.includes('Selected shape actions')) throw new Error('Native selection controls unavailable');

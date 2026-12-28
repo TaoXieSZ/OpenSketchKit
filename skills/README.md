@@ -2,7 +2,7 @@
 
 [查看 SKILL.md](./handdraw-tech-icons/SKILL.md) · [下载完整 ZIP](./output/handdraw-tech-icons.zip) · [流程与复用包](../icon-workflow/README.md)
 
-`handdraw-tech-icons` 将组件定义压缩成技术图标规格，再用固定模板与参考 PNG 调用绘图工具。它是普通 Agent Skills 目录，不依赖 Astra 或专有 Agent SDK。图像生成仍需要运行环境提供支持参考图的工具；弱模型等效画质尚未实测。
+`handdraw-tech-icons` 支持两条路径：先检索并复用 OpenSketchKit 已有的原生手绘图标（直接输出可编辑 Excalidraw 画板或素材包），或为库里缺失的组件提取技术规格、用固定模板与参考 PNG 调用绘图工具生成新图标。它是普通 Agent Skills 目录，不依赖专有 Agent SDK。新图标的图像生成仍需要运行环境提供支持参考图的工具；弱模型等效画质尚未实测。检索复用路径不依赖图像工具。
 
 ## 安装
 
@@ -27,10 +27,29 @@ python3 skills/handdraw-tech-icons/scripts/install.py
 
 ## 交付范围
 
+- 内置 OpenSketchKit 图标索引（`data/icon-index.json`，由仓库 `scripts/build_catalog.py` 生成后同步打包），先检索复用已有原生图标。
+- `scripts/search_icons.py`（仅用 Python 标准库）：支持中英文/别名/缩写搜索、画风与素材集过滤、多图标网格排布导出 `.excalidraw`、按 ID 导出 `.excalidrawlib` 素材包。
+- 独立安装到任意机器后：搜索离线可用；读取原生元素时优先读本地仓库（`OPENSKETCHKIT_HOME`），否则从公开 GitHub 仓库按需下载对应素材库并缓存，不上传任何用户资料。
 - 内置已认可的铅笔排线风格参考图，避免每个 Agent 自由重选画风。
-- 规格提取规则、图形词表、JSON 示例和确定性提示词编译器。
+- 规格提取规则、图形词表、JSON 示例和确定性提示词编译器（用于库里缺失的新图标）。
 - 原生 Excalidraw 重绘、实际导入验证及一键安装链接的限制说明。
 - 无图片工具时明确交付提示词，不冒充已经生成图片。
 - 不因画图而自动公开上传公司资料。
+
+## 检索与复用示例
+
+在仓库根目录或任意目录指向本机仓库（`export OPENSKETCHKIT_HOME=/path/to/OpenSketchKit`）：
+
+```bash
+python3 skills/handdraw-tech-icons/scripts/search_icons.py "tke" --limit 5
+python3 skills/handdraw-tech-icons/scripts/search_icons.py "tke redis mysql" --compose /tmp/icons.excalidraw --cols 3
+```
+
+测试与打包（保持索引和 ZIP 同步）：
+
+```bash
+python3 skills/handdraw-tech-icons/scripts/test_search_icons.py
+python3 skills/scripts/package_skill.py          # 重新生成 ZIP；加 --check 只做一致性检查
+```
 
 ZIP 包只包含 skill 本体，解压即包含全部相对引用。`icon-workflow/` 保留这次抽取前的工作流和示例；后续执行规则以本 skill 为准。

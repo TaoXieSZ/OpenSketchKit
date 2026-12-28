@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#a57539" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,84.535 13,74.948" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,84.741 16,75.439" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,85.288 19,77.939" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,84.705 22,75.51" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,84.741 25,74.283" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,84.682 28,76.019" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="25,34 31,66 36,71 62,71 68,66 75,34" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="50" cy="32.5" rx="25" ry="8.5" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<polyline points="39,55 49,49 60,55 49,61 39,55" fill="none" stroke="#a57539" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">COS</text>
+</svg>

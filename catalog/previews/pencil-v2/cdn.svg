@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#387c71" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,85.173 13,75.489" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,84.557 16,75.167" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,85.011 19,76.648" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,84.653 22,76.662" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,84.58 25,74.042" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,84.907 28,77.451" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="50,49 25,35" fill="none" stroke="#387c71" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="25" cy="35" rx="4" ry="4" stroke="#387c71" stroke-width="1.7" fill="#fffefa"/>
+<polyline points="50,49 50,23" fill="none" stroke="#387c71" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="50" cy="23" rx="4" ry="4" stroke="#387c71" stroke-width="1.7" fill="#fffefa"/>
+<polyline points="50,49 74,39" fill="none" stroke="#387c71" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="74" cy="39" rx="4" ry="4" stroke="#387c71" stroke-width="1.7" fill="#fffefa"/>
+<polyline points="50,49 28,63" fill="none" stroke="#387c71" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="28" cy="63" rx="4" ry="4" stroke="#387c71" stroke-width="1.7" fill="#fffefa"/>
+<polyline points="50,49 70,67" fill="none" stroke="#387c71" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="70" cy="67" rx="4" ry="4" stroke="#387c71" stroke-width="1.7" fill="#fffefa"/>
+<rect x="44" y="43" width="12" height="12" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">CDN</text>
+</svg>

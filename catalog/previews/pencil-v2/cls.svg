@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#865c92" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,85.357 13,75.314" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,85.042 16,74.222" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,85.008 19,74.262" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,85.084 22,77.356" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,85.495 25,78.01" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,85.318 28,75.733" fill="none" stroke="#865c92" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="30,23 59,23 72,36 72,72 30,72 30,23" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="59,23 59,37 72,37" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="38,43 41,43" fill="none" stroke="#865c92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="46,43 63,43" fill="none" stroke="#292d2e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="38,53 41,53" fill="none" stroke="#865c92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="46,53 63,53" fill="none" stroke="#292d2e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="38,63 41,63" fill="none" stroke="#865c92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="46,63 63,63" fill="none" stroke="#292d2e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">CLS</text>
+</svg>

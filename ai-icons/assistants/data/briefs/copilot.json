@@ -1,0 +1,11 @@
+{
+  "component": "Microsoft Copilot",
+  "responsibility": "以 Copilot 双带环绕结构绘制手绘图标。",
+  "semantics": ["双带环绕", "流动曲线", "中心留白"],
+  "glyphs": ["使用固定来源的 Copilot 单色 SVG 轮廓。", "保留两条相互环绕的带形和间隙。", "白色主体配黑色复描。"],
+  "secondary": "无",
+  "must_preserve": ["双带层次清楚", "不改成无限符号"],
+  "forbidden": ["窗口界面", "额外文字", "人物", "三维金属"],
+  "accent": "很浅的暖金色",
+  "label": "COPILOT"
+}

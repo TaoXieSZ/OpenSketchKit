@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenSketchKit · 开源手绘图标库</title>
+  <meta name="description" content="开源手绘图标库 · 给人和 AI Agent 都能用的可编辑 Excalidraw 素材。搜索、预览、复制原生元素，自定义素材包。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='4' width='24' height='24' rx='6' fill='%23faf9f6' stroke='%232f5d8a' stroke-width='2.5'/%3E%3Cpath d='M10 21 L16 10 L22 21' fill='none' stroke='%232f5d8a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('osk-theme'); } catch (e) { /* storage unavailable */ }
+      if (t !== 'dark' && t !== 'light') {
+        t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1>OpenSketchKit</h1>
+        <p class="tagline">开源手绘图标库 · 给人和 AI Agent 都能用的可编辑 Excalidraw 素材</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-outline" href="https://github.com/TaoXieSZ/OpenSketchKit" target="_blank" rel="noopener">GitHub</a>
+        <button id="theme-toggle" class="btn btn-outline" type="button" aria-label="切换主题">深色</button>
+      </div>
+    </div>
+    <details class="agent-panel">
+      <summary>给 AI Agent 用</summary>
+      <div class="agent-body">
+        <p>Skill <code>handdraw-tech-icons</code> 先检索复用库中已有原生图标，缺失时再生成新图标。</p>
+        <div class="cmd-row">
+          <code id="cmd-search">python3 skills/handdraw-tech-icons/scripts/search_icons.py "kubernetes" --limit 5</code>
+          <button class="btn btn-outline btn-small" type="button" data-copy-cmd="cmd-search">复制命令</button>
+        </div>
+        <div class="cmd-row">
+          <code id="cmd-compose">python3 skills/handdraw-tech-icons/scripts/search_icons.py "tke redis mysql" --compose /tmp/arch.excalidraw --cols 3</code>
+          <button class="btn btn-outline btn-small" type="button" data-copy-cmd="cmd-compose">复制命令</button>
+        </div>
+      </div>
+    </details>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <div class="search-wrap">
+        <label class="visually-hidden" for="search-input">搜索图标</label>
+        <input id="search-input" type="search" placeholder="搜索中文名、英文、缩写：容器 / TKE / Redis / 塞尔达…" autocomplete="off" spellcheck="false">
+        <button id="search-clear" class="search-clear" type="button" aria-label="清空搜索" hidden>&times;</button>
+      </div>
+      <div class="filters">
+        <div class="filter-field">
+          <label for="filter-collection">素材集</label>
+          <select id="filter-collection"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filter-style">画风</label>
+          <select id="filter-style"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filter-category">分类</label>
+          <select id="filter-category"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filter-variant">配色</label>
+          <select id="filter-variant">
+            <option value="">全部配色</option>
+            <option value="blue">蓝色</option>
+            <option value="mono">黑白</option>
+            <option value="default">铅笔/原生配色</option>
+          </select>
+        </div>
+        <button id="reset-filters" class="btn btn-outline btn-small" type="button">重置筛选</button>
+      </div>
+      <div class="toolbar-meta">
+        <span id="result-count" class="result-count" aria-live="polite">正在加载目录…</span>
+        <div id="quick-chips" class="chips" role="group" aria-label="热门素材集"></div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div id="boot-error" class="boot-error" hidden></div>
+    <div id="grid" class="grid"></div>
+    <div id="empty-state" class="empty-state" hidden>
+      <p>没有找到匹配的图标，换个关键词或放宽筛选试试。</p>
+      <button id="empty-reset" class="btn btn-primary" type="button">重置筛选</button>
+    </div>
+    <div class="load-more-wrap">
+      <button id="load-more" class="btn btn-outline" type="button" hidden>加载更多</button>
+      <div id="sentinel" aria-hidden="true"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>预览图为几何预览，Excalidraw 中会根据手绘参数渲染原生线条。所有素材均为非官方手绘改编，品牌与产品权利归各权利人。</p>
+    <p><a href="https://github.com/TaoXieSZ/OpenSketchKit" target="_blank" rel="noopener">TaoXieSZ/OpenSketchKit</a> · <a href="https://github.com/TaoXieSZ/OpenSketchKit/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · <a href="https://github.com/TaoXieSZ/OpenSketchKit/blob/main/NOTICE.md" target="_blank" rel="noopener">来源与商标说明 NOTICE</a></p>
+  </footer>
+
+  <div id="selection-bar" class="selection-bar" hidden>
+    <div class="selection-info">
+      <strong id="selection-count">已选 0 个图标</strong>
+      <div id="selection-thumbs" class="selection-thumbs"></div>
+    </div>
+    <div class="selection-actions">
+      <button id="sel-copy" class="btn btn-primary" type="button">复制选中到画布</button>
+      <button id="sel-lib" class="btn btn-outline" type="button">下载选中素材库</button>
+      <button id="sel-scene" class="btn btn-outline" type="button">下载选中画板</button>
+      <button id="sel-all" class="btn btn-outline" type="button">全选当前结果</button>
+      <button id="sel-clear" class="btn btn-outline" type="button">清空选择</button>
+    </div>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div id="detail-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div>
+  </div>
+
+  <div id="copy-fallback-backdrop" class="modal-backdrop" hidden>
+    <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="copy-fallback-title">
+      <h2 id="copy-fallback-title">手动复制</h2>
+      <p>浏览器限制了自动复制。请选中下方内容，按 ⌘C / Ctrl+C 手动复制。</p>
+      <label class="visually-hidden" for="copy-fallback-text">待复制的 JSON 内容</label>
+      <textarea id="copy-fallback-text" class="copy-fallback-text" readonly rows="8"></textarea>
+      <div class="modal-actions">
+        <button id="copy-fallback-close" class="btn btn-primary" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <noscript><p class="boot-error">本页面需要启用 JavaScript 才能浏览图标目录。</p></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

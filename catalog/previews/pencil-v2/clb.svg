@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#387c71" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,85.295 13,75.96" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,84.598 16,77.37" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,85.419 19,75.453" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,84.888 22,77.076" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,84.655 25,74.305" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,85.15 28,75.987" fill="none" stroke="#387c71" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="20,48 40,48" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="35.117,51.486 40,48 35.117,44.514" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="39" y="41" width="14" height="14" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<polyline points="54,48 70,28" fill="none" stroke="#387c71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="69.672,33.991 70,28 64.227,29.635" fill="none" stroke="#387c71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="71" y="24" width="9" height="8" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<polyline points="54,48 70,48" fill="none" stroke="#387c71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="65.117,51.486 70,48 65.117,44.514" fill="none" stroke="#387c71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="71" y="44" width="9" height="8" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<polyline points="54,48 70,68" fill="none" stroke="#387c71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="64.227,66.365 70,68 69.672,62.009" fill="none" stroke="#387c71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="71" y="64" width="9" height="8" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">CLB</text>
+</svg>

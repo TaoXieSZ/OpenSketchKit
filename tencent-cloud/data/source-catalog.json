@@ -1742,7 +1742,7 @@
   },
   {
     "name": "容器服务",
-    "slug": "icon-675957ff",
+    "slug": "tke-container-service",
     "category": "计算与容器",
     "category_slug": "compute-container",
     "source_path": "tencent_cloud_product_icons_zh/容器服务.svg",
@@ -1763,7 +1763,7 @@
   },
   {
     "name": "容器服务-1",
-    "slug": "1-622a44eb",
+    "slug": "tke-container-service-variant",
     "category": "计算与容器",
     "category_slug": "compute-container",
     "source_path": "tencent_cloud_product_icons_zh/容器服务-1.svg",

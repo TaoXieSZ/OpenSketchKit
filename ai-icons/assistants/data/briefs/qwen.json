@@ -1,0 +1,11 @@
+{
+  "component": "Qwen",
+  "responsibility": "以通义千问的品牌单色轮廓绘制手绘图标。",
+  "semantics": ["品牌轮廓", "几何曲线", "内部留白"],
+  "glyphs": ["使用固定来源的 Qwen 单色 SVG 轮廓。", "保留原标志的外轮廓与内部间隙。", "白色主体配黑色复描。"],
+  "secondary": "无",
+  "must_preserve": ["保留原标志几何结构", "不添加中文文字"],
+  "forbidden": ["人物", "额外文字", "对话框", "三维金属"],
+  "accent": "很浅的紫罗兰色",
+  "label": "QWEN"
+}

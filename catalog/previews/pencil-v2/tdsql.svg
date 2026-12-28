@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#a57539" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,85.273 13,75.922" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,85.082 16,75.349" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,85.216 19,76.233" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,84.964 22,77.564" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,84.962 25,74.655" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,84.8 28,75.417" fill="none" stroke="#a57539" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="27,32 27,66 36,72 62,72 71,66 71,32" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="27,47 36,52 62,52 71,47" fill="none" stroke="#a57539" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="27,58 36,63 62,63 71,58" fill="none" stroke="#a57539" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="49" cy="32" rx="22" ry="9" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">TDSQL</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#aa5b5f" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,84.512 13,76.661" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,84.714 16,75.281" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,85.299 19,75.249" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,84.519 22,75.884" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,85.103 25,76.441" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,85.172 28,77.276" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="45" cy="32" rx="9" ry="9" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<polyline points="29,65 29,56 35,49 55,49 62,56 62,65 29,65" fill="none" stroke="#292d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="68" cy="45" rx="10" ry="10" stroke="#aa5b5f" stroke-width="1.8" fill="#fffefa"/>
+<polyline points="63,45 67,49 73,41" fill="none" stroke="#aa5b5f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">CAM</text>
+</svg>

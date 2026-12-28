@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-5 -5 108 124.25">
+<rect x="3" y="3" width="92" height="86" stroke="#aa5b5f" stroke-width="1.6" fill="#fffefa"/>
+<polyline points="7,85.375 13,75.209" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="10,85.248 16,77.083" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13,84.746 19,75.404" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16,85.226 22,75.349" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="19,85.146 25,75.788" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22,84.907 28,75.014" fill="none" stroke="#aa5b5f" stroke-width="0.9" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="37" cy="41" rx="13" ry="13" stroke="#292d2e" stroke-width="2" fill="#fffefa"/>
+<ellipse cx="36.5" cy="40.5" rx="4.5" ry="4.5" stroke="#aa5b5f" stroke-width="2" fill="#fffefa"/>
+<polyline points="47,47 73,69 78,63 71,57 68,60 63,55 65,52 52,42" fill="none" stroke="#aa5b5f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4" y="105.4" font-size="13" fill="#292d2e" stroke="none" font-family="system-ui, -apple-system, sans-serif">KMS</text>
+</svg>

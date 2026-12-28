@@ -4,3 +4,10 @@ __pycache__/
 # Rebuilt from the official ZIP bundled in tencent-cloud/data/.
 tencent-cloud/data/rendered/
 tencent-cloud/data/official-svg/
+
+# Local tool state and private/internal icon drafts (not for public release).
+.omr/
+infra-icons/
+
+# Assembled GitHub Pages output.
+_site/
